@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ambão — slides para a liturgia</title>
+<style>
+:root{
+  --paper:#f5f2ec; --card:#fffdf9; --ink:#23201b; --muted:#6f685d; --line:#e2dccf;
+  --wine:#7a2234; --wine-2:#5d1928; --ok:#2e7d4f; --radius:12px;
+  --lit:#2e7d4f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.45 Arial,Helvetica,sans-serif;background:var(--paper);color:var(--ink);display:flex}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--wine)}
+/* ---------- sidebar ---------- */
+#side{width:228px;flex:none;background:#1f1b18;color:#efe9de;display:flex;flex-direction:column;padding:18px 12px;gap:4px}
+#side .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+#side .brand b{font:700 22px/1 Arial,Helvetica,sans-serif;letter-spacing:.02em}
+#side .brand small{display:block;font-size:11px;opacity:.6;letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+#side nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:inherit;text-decoration:none;opacity:.78}
+#side nav a:hover{background:#ffffff12;opacity:1}
+#side nav a.on{background:#ffffff1c;opacity:1}
+#side nav svg{width:18px;height:18px;flex:none}
+#side .today{margin-top:auto;padding:12px;border-radius:10px;background:#ffffff0d;font-size:12.5px}
+#side .today .sw{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--lit);margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 1px #fff3}
+/* ---------- main ---------- */
+#main{flex:1;min-width:0;overflow:auto}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 32px 60px}
+h1.pg{font:700 28px/1.15 Arial,Helvetica,sans-serif;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 22px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.btn{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.btn:hover{border-color:#cbbfa9}
+.btn.pri{background:var(--wine);border-color:var(--wine);color:#fff}
+.btn.pri:hover{background:var(--wine-2)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.ghost:hover{background:#0000000a}
+.btn.danger{color:#a3242a}
+.btn:disabled{opacity:.45;cursor:default}
+input[type=text],input[type=date],input[type=search],select,textarea{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;width:100%}
+textarea{resize:vertical;min-height:90px;font-family:Arial,Helvetica,sans-serif;line-height:1.5}
+label.f{display:block;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+label.f>span{display:block;margin-bottom:4px;font-weight:600;letter-spacing:.02em}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:12px;border:1px solid var(--line);background:#fff;white-space:nowrap}
+.chip .d{width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px #0002}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button.chip{cursor:pointer}
+.chips button.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+table.tb{width:100%;border-collapse:collapse}
+.tb th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tb td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tb tr:hover td{background:#faf7f1}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+@media(max-width:980px){.grid2{grid-template-columns:1fr}#side{width:64px}#side .brand div,#side nav a span,#side .today{display:none}}
+/* hero day */
+.day{display:flex;gap:18px;align-items:stretch}
+.day .bar{width:8px;border-radius:8px;background:var(--lit)}
+.day h2{font:700 26px/1.2 Arial,Helvetica,sans-serif;margin:4px 0 8px}
+.kv{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.kv b{color:var(--ink);font-weight:600}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{font-size:11px;text-transform:uppercase;color:var(--muted);text-align:center;padding:4px 0}
+.cal button{aspect-ratio:1/0.9;border:1px solid transparent;border-radius:8px;background:#fff;cursor:pointer;position:relative;font-size:13px;padding:0}
+.cal button:hover{border-color:var(--line)}
+.cal button.out{opacity:.35}
+.cal button.sel{border-color:var(--ink)}
+.cal button.td{font-weight:800}
+.cal button i{position:absolute;left:50%;bottom:6px;width:16px;height:4px;border-radius:3px;transform:translateX(-50%)}
+.cal button.sun{background:#f6f1e7}
+/* editor */
+.ed{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.items{display:flex;flex-direction:column;gap:6px}
+.it>div{min-width:0}
+.it .row .btn{white-space:normal}
+.it{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:start;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+.it.sel{border-color:var(--wine);box-shadow:0 0 0 2px #7a223422}
+.it.sec{background:#f3eee4}
+.it .hd{cursor:grab;color:#b3a894;padding-top:6px;user-select:none}
+.it .lbl{border:none;background:transparent;padding:4px 2px;font-weight:600;width:100%}
+.it .lbl:focus{outline:1px dashed #c9bfae;background:#fff}
+.it .tools{display:flex;gap:2px;opacity:.45}
+.it:hover .tools,.it.sel .tools{opacity:1}
+.it .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 2px 4px}
+.it.drag{opacity:.4}
+.it.over{border-top:3px solid var(--wine)}
+.sticky{position:sticky;top:16px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.thumb{cursor:pointer;border-radius:6px;overflow:hidden;border:2px solid transparent;position:relative}
+.thumb.cur{border-color:#e0a106}
+.thumb.nx{border-color:#5a8fd8}
+.thumb .n{position:absolute;right:4px;top:4px;background:#000a;color:#fff;font-size:10px;padding:1px 6px;border-radius:6px;z-index:2}
+/* operator */
+.op{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.opbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.opidx{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.opidx button{font-size:12px}
+.live{position:relative}
+.live .tag{position:absolute;left:10px;top:10px;z-index:3;background:#c1121f;color:#fff;font:700 11px Arial,Helvetica,sans-serif;letter-spacing:.08em;padding:3px 8px;border-radius:5px}
+kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:12px}
+/* modal */
+dialog{border:none;border-radius:14px;padding:0;max-width:640px;width:calc(100% - 40px);box-shadow:0 30px 80px #0005}
+dialog.wide{max-width:980px}
+.artG{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;max-height:52vh;overflow:auto;padding:2px}
+.artT{border:2px solid var(--line);border-radius:8px;background:#fff;padding:0;cursor:pointer;overflow:hidden;text-align:left;font:inherit}
+.artT img{display:block;width:100%;height:100px;object-fit:cover;background:#222}
+.artT span{display:block;font-size:11.5px;padding:5px 6px;line-height:1.25}
+.artT.on,.artT:hover{border-color:#a3172a}
+.cvCard{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:12px;background:#fff}
+.cvCard img{width:88px;height:66px;object-fit:cover;border-radius:6px;background:#222;flex:none}
+dialog::backdrop{background:#1f1b1899}
+dialog .mh{padding:18px 20px 6px;font:700 20px Arial,Helvetica,sans-serif}
+dialog .mb{padding:10px 20px}
+dialog .mf{padding:12px 20px 18px;display:flex;gap:8px;justify-content:flex-end}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1f1b18;color:#fff;padding:10px 18px;border-radius:10px;z-index:99;font-size:14px;box-shadow:0 10px 30px #0004}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.note{font-size:12.5px;color:var(--muted);border-left:3px solid var(--line);padding:4px 10px;margin:12px 0}
+#fsStage{position:fixed;inset:0;background:#000;z-index:200;display:none;align-items:center;justify-content:center}
+#fsStage .stage{width:min(100vw,177.78vh)}
+</style>
+<style>
+body.noauth{display:block}
+body.noauth #side{display:none}
+.authBox{max-width:390px;margin:10vh auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 26px 20px;box-shadow:0 20px 60px #0001}
+.authBox .brand{display:flex;gap:10px;align-items:center}
+#sideUser{padding:12px 14px;border-top:1px solid #ffffff22;margin-top:10px}
+</style>
+<style id="slideCss"></style>
+</head>
+<body>
+<aside id="side">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="9" fill="#7a2234"/><path d="M12 13h16l-3 4H15z M17 17h6v14h-6z M13 31h14v3H13z" fill="#f5e9d0"/></svg>
+    <div><b>Ambão</b><small>slides da liturgia</small></div>
+  </div>
+  <nav>
+    <a href="#/" data-r="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendário</span></a>
+    <a href="#/apresentacoes" data-r="apresentacoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Apresentações</span></a>
+    <a href="#/acervo" data-r="acervo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6"/></svg><span>Acervo</span></a>
+    <a href="#/ajustes" data-r="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Ajustes</span></a>
+  </nav>
+  <div class="today" id="sideToday"></div>
+</aside>
+<main id="main"></main>
+<div id="fsStage"></div>
+<dialog id="dlg"></dialog>
+
+<script>
+// Configuração do Firebase (pública por natureza; a segurança fica nas regras do banco). Vazio = modo local.
+window.FIREBASE_CONFIG={"apiKey":"AIzaSyAiuKXn7RYOoO8kisRkj1OTHiFa4uexxZY","authDomain":"ambao-pascom.firebaseapp.com","projectId":"ambao-pascom","storageBucket":"ambao-pascom.firebasestorage.app","messagingSenderId":"416962246638","appId":"1:416962246638:web:efca0fba2436d26257c0ff"};
+</script>
+<script>
+"use strict";
+/* =========================================================
+   AMBÃO — sistema de slides para a liturgia
+   Dados ficam no navegador (localStorage); backup em JSON.
+   ========================================================= */
+const $=(s,el=document)=>el.querySelector(s);
+const $$=(s,el=document)=>[...el.querySelectorAll(s)];
+const uid=()=>Math.random().toString(36).slice(2,10);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+
+/* ---------------- Calendário litúrgico (Brasil) ---------------- */
+const D=(y,m,d)=>new Date(y,m,d,12);
+const addD=(dt,n)=>D(dt.getFullYear(),dt.getMonth(),dt.getDate()+n);
+const diff=(a,b)=>Math.round((a-b)/864e5);
+const same=(a,b)=>diff(a,b)===0;
+const sunBefore=dt=>addD(dt,-dt.getDay());
+const sunAfter=dt=>addD(dt,(7-dt.getDay())%7);
+const iso=dt=>dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate());
+const parseISO=s=>{const[y,m,d]=s.split('-').map(Number);return D(y,m-1,d)};
+const br=s=>{const d=typeof s==='string'?parseISO(s):s;return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()};
+const WD=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const COLORS={verde:'#2e7d4f',roxo:'#5e3b8f',rosa:'#d67aa0',branco:'#efe5cc',vermelho:'#b4232c'};
+
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);return D(y,Math.floor((h+l-7*m+114)/31)-1,((h+l-7*m+114)%31)+1)}
+const adventStart=y=>addD(sunBefore(D(y,11,24)),-21);
+const epiphany=y=>sunAfter(D(y,0,2));               // no Brasil: domingo entre 2 e 8 de janeiro
+const baptism=y=>{const ep=epiphany(y);return ep.getDate()>=7?addD(ep,1):addD(ep,7)};
+const holyFamily=y=>{const s=sunAfter(D(y,11,26));return s.getMonth()===11?s:D(y,11,30)};
+
+const FIXED={
+ '02-02':['Apresentação do Senhor','festa','branco'],
+ '03-19':['São José, Esposo da Virgem Maria','solenidade','branco'],
+ '03-25':['Anunciação do Senhor','solenidade','branco'],
+ '06-24':['Natividade de São João Batista','solenidade','branco'],
+ '08-06':['Transfiguração do Senhor','festa','branco'],
+ '09-14':['Exaltação da Santa Cruz','festa','vermelho'],
+ '10-12':['Nossa Senhora da Conceição Aparecida, Padroeira do Brasil','solenidade','branco'],
+ '11-02':['Comemoração de Todos os Fiéis Defuntos','solenidade','roxo'],
+ '11-09':['Dedicação da Basílica do Latrão','festa','branco'],
+ '12-08':['Imaculada Conceição da Virgem Maria','solenidade','branco']
+};
+
+function litDay(dt){
+  const y=dt.getFullYear(),wd=dt.getDay(),sun=wd===0,W=WD[wd];
+  const adv=adventStart(y),litYear=dt>=adv?y+1:y;
+  const cycle=['C','A','B'][litYear%3],wcycle=litYear%2?'I':'II';
+  const E=easter(y),ash=addD(E,-46),bap=baptism(y),ck=addD(adv,-7);
+  const dE=diff(dt,E);
+  const md=pad(dt.getMonth()+1)+'-'+pad(dt.getDate());
+  let r={season:'Tempo Comum',name:'',color:'verde',rank:sun?'domingo':'ferial',week:null,prot:false};
+  if(dt>=adv&&md<='12-24'){
+    const w=Math.floor(diff(dt,adv)/7)+1;
+    Object.assign(r,{season:'Advento',color:sun&&w===3?'rosa':'roxo',week:w,name:sun?`${w}º Domingo do Advento`:`${W} da ${w}ª Semana do Advento`,prot:sun});
+  }else if(md>='12-25'||(dt.getMonth()===0&&dt<=bap)){
+    Object.assign(r,{season:'Natal',color:'branco',name:md>='12-25'?`${W} da Oitava do Natal`:`${W} do Tempo do Natal`});
+    if(md==='12-25')Object.assign(r,{name:'Natal do Senhor',rank:'solenidade',prot:true});
+    else if(same(dt,holyFamily(y)))Object.assign(r,{name:'Sagrada Família de Jesus, Maria e José',rank:'festa',prot:true});
+    else if(md==='01-01')Object.assign(r,{name:'Santa Maria, Mãe de Deus',rank:'solenidade',prot:true});
+    else if(same(dt,epiphany(y)))Object.assign(r,{name:'Epifania do Senhor',rank:'solenidade',prot:true});
+    else if(same(dt,bap))Object.assign(r,{name:'Batismo do Senhor',rank:'festa',prot:true});
+  }else if(dt>=ash&&dE<-7){
+    r.season='Quaresma';r.color='roxo';
+    const dA=diff(dt,ash);
+    if(dA===0)Object.assign(r,{name:'Quarta-feira de Cinzas',prot:true});
+    else if(dA<4)r.name=`${W} depois das Cinzas`;
+    else{const w=Math.floor(diff(dt,addD(ash,4))/7)+1;r.week=w;r.name=sun?`${w}º Domingo da Quaresma`:`${W} da ${w}ª Semana da Quaresma`;if(sun){r.prot=true;if(w===4)r.color='rosa'}}
+  }else if(dE>=-7&&dE<0){
+    Object.assign(r,{season:'Semana Santa',color:'roxo',name:`${W} Santa`,prot:true});
+    if(dE===-7)Object.assign(r,{name:'Domingo de Ramos e da Paixão do Senhor',color:'vermelho'});
+    if(dE===-3)Object.assign(r,{name:'Quinta-feira Santa — Missa da Ceia do Senhor',color:'branco',gloria:true,credo:false});
+    if(dE===-2)Object.assign(r,{name:'Sexta-feira da Paixão do Senhor (sem Missa)',color:'vermelho',gloria:false,credo:false});
+    if(dE===-1)Object.assign(r,{name:'Sábado Santo — Vigília Pascal',color:'branco',gloria:true,credo:false});
+  }else if(dE>=0&&dE<=49){
+    Object.assign(r,{season:'Páscoa',color:'branco'});
+    const w=Math.floor(dE/7)+1;r.week=w;
+    if(dE===0)Object.assign(r,{name:'Domingo da Páscoa na Ressurreição do Senhor',rank:'solenidade',prot:true});
+    else if(dE<7)Object.assign(r,{name:`${W} da Oitava da Páscoa`,rank:'solenidade',credo:false,prot:true});
+    else if(dE===42)Object.assign(r,{name:'Ascensão do Senhor',rank:'solenidade',prot:true});
+    else if(dE===49)Object.assign(r,{name:'Pentecostes',rank:'solenidade',color:'vermelho',prot:true});
+    else{r.name=sun?`${w}º Domingo da Páscoa`:`${W} da ${w}ª Semana da Páscoa`;r.prot=sun}
+  }else{
+    const w=dt<ash?Math.floor(diff(dt,sunBefore(bap))/7)+1:34-diff(ck,sunBefore(dt))/7;
+    r.week=w;r.name=sun?`${w}º Domingo do Tempo Comum`:`${W} da ${w}ª Semana do Tempo Comum`;
+    const mov={56:'Santíssima Trindade',60:'Santíssimo Corpo e Sangue de Cristo',68:'Sagrado Coração de Jesus'};
+    if(mov[dE])Object.assign(r,{name:mov[dE],rank:'solenidade',color:'branco',prot:true});
+    if(same(dt,ck))Object.assign(r,{name:'Nosso Senhor Jesus Cristo, Rei do Universo',rank:'solenidade',color:'branco',prot:true});
+  }
+  // Solenidades e festas de data fixa (com transferências usadas no Brasil)
+  let fx=FIXED[md];
+  if(md==='12-08'&&sun)fx=null;
+  if(md==='12-09'&&wd===1)fx=FIXED['12-08'];
+  if(same(dt,sunAfter(D(y,5,29))))fx=['São Pedro e São Paulo, Apóstolos','solenidade','vermelho'];
+  if(same(dt,sunAfter(D(y,7,15))))fx=['Assunção de Nossa Senhora','solenidade','branco'];
+  if(same(dt,sunAfter(D(y,10,1))))fx=['Todos os Santos','solenidade','branco'];
+  if(fx&&!r.prot&&!(fx[1]==='festa'&&r.rank==='solenidade')){
+    if(fx[1]==='solenidade'||!sun||r.season==='Tempo Comum')Object.assign(r,{name:fx[0],rank:fx[1],color:fx[2]});
+  }
+  const penit=['Advento','Quaresma','Semana Santa'].includes(r.season);
+  r.gloria=r.gloria??(r.rank==='solenidade'||r.rank==='festa'||(sun&&!penit));
+  r.credo=r.credo??(sun||r.rank==='solenidade');
+  r.second=sun||r.rank==='solenidade';
+  r.cycle=cycle;r.wcycle=wcycle;r.sunday=sun;
+  r.evangelist=sun?{A:'Mateus',B:'Marcos',C:'Lucas'}[cycle]:'';
+  r.hex=COLORS[r.color];
+  return r;
+}
+
+/* ---------------- Armazenamento ---------------- */
+const KEY='ambao.v1';
+const CATS=['Entrada','Ato penitencial','Glória','Aclamação','Ofertório','Santo','Cordeiro','Comunhão','Pós-comunhão','Final','Mariano','Espírito Santo','Adoração','Advento','Natal','Quaresma','Páscoa','Outros'];
+const PCATS=['Ordinário da Missa','Orações Eucarísticas','Orações diversas'];
+
+// As 14 Orações Eucarísticas do Missal Romano (3ª ed.). O texto vem do documento da própria paróquia (Acervo → Importar).
+const OE_LIST=[
+ ['oe1','Oração Eucarística I (Cânon Romano)'],['oe2','Oração Eucarística II'],['oe3','Oração Eucarística III'],
+ ['oe4','Oração Eucarística IV'],['oe5','Oração Eucarística V'],
+ ['oer1','Oração Eucarística sobre a Reconciliação I'],['oer2','Oração Eucarística sobre a Reconciliação II'],
+ ['oedc1','OE para Diversas Circunstâncias I — A Igreja a caminho da unidade'],['oedc2','OE para Diversas Circunstâncias II — Deus conduz sua Igreja no caminho da salvação'],
+ ['oedc3','OE para Diversas Circunstâncias III — Jesus, caminho para o Pai'],['oedc4','OE para Diversas Circunstâncias IV — Jesus que passa fazendo o bem'],
+ ['oecr1','OE para Missa com Crianças I'],['oecr2','OE para Missa com Crianças II'],['oecr3','OE para Missa com Crianças III']
+];
+/*OE_TEXT_BEGIN*/
+// Versão do site: os textos das Orações Eucarísticas ficam só no banco protegido (importados pelo administrador).
+const OE_TEXT={};
+/*OE_TEXT_END*/
+const OE_SRC='PDF das Orações Eucarísticas — 3ª edição típica do Missal Romano (fornecido pela paróquia)';
+function seedLibrary(){
+  const P=(key,title,cat,text)=>({id:uid(),type:'oracao',key,title,cat,text});
+  const C=(title,cat,text)=>({id:uid(),type:'canto',title,cat,text});
+  return [
+  P('saudacao','Saudação inicial','Ordinário da Missa',
+`Em nome do Pai e do Filho e do Espírito Santo.
+R. Amém.
+
+A graça de nosso Senhor Jesus Cristo, o amor do Pai e a comunhão do Espírito Santo estejam convosco.
+R. Bendito seja Deus, que nos reuniu no amor de Cristo.`),
+  P('confesso','Ato penitencial — Confesso','Ordinário da Missa',
+`Confesso a Deus todo-poderoso e a vós, irmãos e irmãs, que pequei muitas vezes por pensamentos e palavras, atos e omissões,
+
+por minha culpa, minha culpa, minha tão grande culpa.
+
+E peço à Virgem Maria, aos anjos e santos e a vós, irmãos e irmãs, que rogueis por mim a Deus, nosso Senhor.
+
+Deus todo-poderoso tenha compaixão de nós, perdoe os nossos pecados e nos conduza à vida eterna.
+R. Amém.`),
+  P('kyrie','Senhor, tende piedade','Ordinário da Missa',
+`Senhor, tende piedade de nós.
+R. Senhor, tende piedade de nós.
+
+Cristo, tende piedade de nós.
+R. Cristo, tende piedade de nós.
+
+Senhor, tende piedade de nós.
+R. Senhor, tende piedade de nós.`),
+  P('gloria','Glória (recitado)','Ordinário da Missa',
+`Glória a Deus nas alturas, e paz na terra aos homens por Ele amados.
+
+Senhor Deus, Rei dos céus, Deus Pai todo-poderoso: nós vos louvamos, nós vos bendizemos, nós vos adoramos, nós vos glorificamos, nós vos damos graças por vossa imensa glória.
+
+Senhor Jesus Cristo, Filho Unigênito, Senhor Deus, Cordeiro de Deus, Filho de Deus Pai.
+
+Vós que tirais o pecado do mundo, tende piedade de nós. Vós que tirais o pecado do mundo, acolhei a nossa súplica. Vós que estais à direita do Pai, tende piedade de nós.
+
+Só vós sois o Santo, só vós, o Senhor, só vós, o Altíssimo, Jesus Cristo, com o Espírito Santo, na glória de Deus Pai. Amém.`),
+  P('credo','Profissão de fé — Símbolo dos Apóstolos','Ordinário da Missa',
+`Creio em Deus Pai todo-poderoso, criador do céu e da terra.
+
+E em Jesus Cristo, seu único Filho, nosso Senhor, que foi concebido pelo poder do Espírito Santo; nasceu da Virgem Maria;
+
+padeceu sob Pôncio Pilatos, foi crucificado, morto e sepultado. Desceu à mansão dos mortos; ressuscitou ao terceiro dia;
+
+subiu aos céus, está sentado à direita de Deus Pai todo-poderoso, donde há de vir a julgar os vivos e os mortos.
+
+Creio no Espírito Santo, na santa Igreja católica, na comunhão dos santos, na remissão dos pecados, na ressurreição da carne, na vida eterna. Amém.`),
+  P('prefacio','Diálogo do Prefácio','Ordinário da Missa',
+`O Senhor esteja convosco.
+R. Ele está no meio de nós.
+
+Corações ao alto.
+R. O nosso coração está em Deus.
+
+Demos graças ao Senhor, nosso Deus.
+R. É nosso dever e nossa salvação.`),
+  P('santo','Santo (recitado)','Ordinário da Missa',
+`Santo, Santo, Santo, Senhor, Deus do universo!
+O céu e a terra proclamam a vossa glória.
+Hosana nas alturas!
+
+Bendito o que vem em nome do Senhor!
+Hosana nas alturas!`),
+  ...OE_LIST.map(([key,title])=>P(key,title,'Orações Eucarísticas','')),
+  P('painosso','Pai-Nosso','Ordinário da Missa',
+`Pai nosso que estais nos céus, santificado seja o vosso nome; venha a nós o vosso reino; seja feita a vossa vontade, assim na terra como no céu.
+
+O pão nosso de cada dia nos dai hoje; perdoai-nos as nossas ofensas, assim como nós perdoamos a quem nos tem ofendido; e não nos deixeis cair em tentação, mas livrai-nos do mal.
+
+R. Vosso é o reino, o poder e a glória para sempre!`),
+  P('cordeiro','Cordeiro de Deus (recitado)','Ordinário da Missa',
+`Cordeiro de Deus, que tirais o pecado do mundo, tende piedade de nós.
+
+Cordeiro de Deus, que tirais o pecado do mundo, tende piedade de nós.
+
+Cordeiro de Deus, que tirais o pecado do mundo, dai-nos a paz.`),
+  P('bencao','Bênção e despedida','Ordinário da Missa',
+`O Senhor esteja convosco.
+R. Ele está no meio de nós.
+
+Abençoe-vos Deus todo-poderoso, Pai e Filho e Espírito Santo.
+R. Amém.
+
+Ide em paz, e o Senhor vos acompanhe.
+R. Graças a Deus.`),
+  P('avemaria','Ave-Maria','Orações diversas',
+`Ave Maria, cheia de graça, o Senhor é convosco; bendita sois vós entre as mulheres, e bendito é o fruto do vosso ventre, Jesus.
+
+Santa Maria, Mãe de Deus, rogai por nós, pecadores, agora e na hora de nossa morte. Amém.`),
+  P('salverainha','Salve-Rainha','Orações diversas',
+`Salve, Rainha, mãe de misericórdia, vida, doçura e esperança nossa, salve!
+
+A vós bradamos, os degredados filhos de Eva; a vós suspiramos, gemendo e chorando neste vale de lágrimas.
+
+Eia, pois, advogada nossa, esses vossos olhos misericordiosos a nós volvei; e depois deste desterro, mostrai-nos Jesus, bendito fruto do vosso ventre.
+
+Ó clemente, ó piedosa, ó doce sempre Virgem Maria.
+R. Rogai por nós, santa Mãe de Deus, para que sejamos dignos das promessas de Cristo.`),
+  C('Kyrie eleison (grego)','Ato penitencial',
+`Kyrie, eleison.
+R. Kyrie, eleison.
+
+Christe, eleison.
+R. Christe, eleison.
+
+Kyrie, eleison.
+R. Kyrie, eleison.`),
+  C('Aleluia (simples)','Aclamação',`Aleluia, aleluia, aleluia!
+
+Aleluia, aleluia, aleluia!`),
+  C('Louvor a vós, ó Cristo (Quaresma)','Aclamação',`Louvor a vós, ó Cristo, Rei da eterna glória!`),
+  C('Salve Regina (latim)','Mariano',
+`Salve, Regina, mater misericordiae,
+vita, dulcedo et spes nostra, salve.
+
+Ad te clamamus, exsules filii Hevae.
+Ad te suspiramus, gementes et flentes
+in hac lacrimarum valle.
+
+Eia ergo, advocata nostra,
+illos tuos misericordes oculos
+ad nos converte.
+
+Et Iesum, benedictum fructum ventris tui,
+nobis post hoc exsilium ostende.
+O clemens, o pia, o dulcis Virgo Maria.`),
+  C('Tantum ergo (latim)','Adoração',
+`Tantum ergo Sacramentum
+veneremur cernui:
+et antiquum documentum
+novo cedat ritui;
+
+praestet fides supplementum
+sensuum defectui.
+
+Genitori, Genitoque
+laus et iubilatio,
+salus, honor, virtus quoque
+sit et benedictio:
+
+procedenti ab utroque
+compar sit laudatio. Amen.`),
+  C('Veni Creator Spiritus (latim)','Espírito Santo',
+`Veni, Creator Spiritus,
+mentes tuorum visita,
+imple superna gratia,
+quae tu creasti pectora.
+
+Qui diceris Paraclitus,
+altissimi donum Dei,
+fons vivus, ignis, caritas,
+et spiritalis unctio.`),
+  C('Adeste fideles (latim)','Natal',
+`Adeste fideles, laeti triumphantes,
+venite, venite in Bethlehem.
+Natum videte Regem angelorum.
+
+R. Venite adoremus,
+venite adoremus,
+venite adoremus Dominum.`)
+  ];
+}
+function defaults(){return{v:1,parish:'',library:seedLibrary(),pres:[],settings:{theme:'claro',litBar:true,scale:1,caption:true,upper:false}}}
+function migrate(s){
+  // garante as 14 OEs no acervo (dados criados antes desta versão)
+  OE_LIST.forEach(([key,title])=>{
+    let o=s.library.find(x=>x.key===key);
+    if(!o){o={id:uid(),type:'oracao',key,title,cat:'Orações Eucarísticas',text:''};s.library.push(o)}
+    if(!o.text&&typeof OE_TEXT!=='undefined'&&OE_TEXT[key])Object.assign(o,{text:OE_TEXT[key].text,reviewed:true,source:OE_SRC});
+  });
+  s.settings=Object.assign({papa:'',bispo:''},s.settings);
+  return s;
+}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)return migrate(s)}catch(e){}return migrate(defaults())}
+let S=load();
+function save(){if(CLOUD){cloudSave();return}localStorage.setItem(KEY,JSON.stringify(S))}
+const lib=id=>S.library.find(x=>x.id===id);
+const libKey=k=>S.library.find(x=>x.key===k);
+const pres=id=>S.pres.find(x=>x.id===id);
+
+/* ---------------- Importador das Orações Eucarísticas ----------------
+   Lê o texto copiado do PDF do Missal (P: presidente, T: todos, rubricas entre aspas,
+   "Ou:", linhas de sublinhado separando variantes) e monta os slides. */
+const ROM={I:1,II:2,III:3,IV:4,V:5};
+const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function oeKey(title){
+  const f=fold(title),r=(title.toUpperCase().match(/(?:^|\s)(IV|V|I{1,3})(?=\s|$)/g)||[]).map(x=>x.trim()).pop();
+  const n=ROM[r]||0;if(!n)return null;
+  if(f.includes('reconcilia'))return 'oer'+n;
+  if(f.includes('diversas'))return 'oedc'+n;
+  if(f.includes('crianca'))return 'oecr'+n;
+  return 'oe'+n;
+}
+function parseOE(raw){
+  const UP=/^[A-ZÀ-ÖØ-Þ0-9 ,.;:\-–]+$/;
+  let lines=raw.replace(/\r/g,'').replace(/\u00a0/g,' ').split('\n').map(l=>l.trim());
+  lines=lines.filter(l=>!/^\d{1,3}$/.test(l)&&!/\.{6,}/.test(l)&&!/^TERCEIRA EDIÇÃO TÍPICA/i.test(l));
+  const found=[];let cur=null;
+  for(let i=0;i<lines.length;i++){
+    const l=lines[i];
+    if(/^Oração Eucarística(\s|$)/i.test(l)){
+      let title=l;
+      while(/(Eucarística|para|sobre a)$/i.test(title)&&lines[i+1])title+=' '+lines[++i];
+      const sub=[];
+      while(lines[i+1]&&UP.test(lines[i+1])&&lines[i+1].length>3&&!/^(P|T):/.test(lines[i+1])&&!/^TOMAI/.test(lines[i+1]))sub.push(lines[++i]);
+      cur={title:title.replace(/\s+/g,' '),sub:sub.join(' '),lines:[]};found.push(cur);continue;
+    }
+    if(cur&&l)cur.lines.push(l);
+  }
+  return found.map(o=>({key:oeKey(o.title),title:o.title,sub:o.sub,text:oeText(o.lines)})).filter(o=>o.key&&o.text);
+}
+function oeText(lines){
+  const fix=s=>s.replace(/\b(acolhe|recebe|concede)i(os|as|lhes)\b/g,'$1i-$2');   // hifens perdidos na cópia do PDF
+  const isRub=l=>/^[“"]/.test(l)||/^Ou:$/i.test(l)||/^(Aos Domingos|No Tempo Pascal)/i.test(l);
+  const isStart=l=>/^(P|T):/.test(l)||isRub(l)||/^_{5,}/.test(l)||/^(Tudo isto é )?[Mm]istério da fé/.test(l)||/^TOMAI/.test(l)||/^Do mesmo modo/.test(l)||/^\*/.test(l);
+  const paras=[];
+  for(const l of lines){
+    const last=paras[paras.length-1];
+    const caps=l===l.toUpperCase()&&/[A-ZÀ-Þ]/.test(l);
+    let fresh=!last||isStart(l);
+    if(!fresh){
+      if(last.k==='C'&&!caps)fresh=true;
+      else if(last.k==='T'&&/[.!?]$/.test(last.t)&&/^[A-ZÀ-Þ]/.test(l))fresh=true;
+      else if(['R','SEP','M'].includes(last.k))fresh=true;
+    }
+    if(fresh){
+      let k='N',t=l;
+      if(/^P:/.test(l)){k='P';t=l.replace(/^P:\s*/,'')}
+      else if(/^T:/.test(l)){k='T';t=l.replace(/^T:\s*/,'')}
+      else if(/^_{5,}/.test(l)){k='SEP';t=''}
+      else if(isRub(l)){k='R';t=l.replace(/[“”"]/g,'')}
+      else if(/^(Tudo isto é )?[Mm]istério da fé/.test(l))k='M';
+      else if(caps)k='C';
+      paras.push({k,t});
+    }else last.t=/-$/.test(last.t)?last.t+l:last.t+' '+l;
+  }
+  const out=[];let slide=[];
+  const flush=()=>{if(slide.length)out.push(slide.join('\n'));slide=[]};
+  const onlyRub=()=>slide.length>0&&slide.every(x=>x.startsWith('~ '));
+  for(const p of paras){
+    p.t=fix(p.t.replace(/\s+/g,' ').trim());
+    if(p.k==='SEP'){flush();continue}
+    if(p.k==='R'){if(!onlyRub())flush();slide.push('~ '+p.t);continue}
+    if(p.k==='P'&&/^\(.*\)\.?$/.test(p.t)){flush();out.push('~ '+p.t.replace(/^\(|\)\.?$/g,''));continue}
+    if(p.k==='T'){slide.push('T: '+p.t);flush();continue}
+    if(p.k==='M'){if(!onlyRub())flush();slide.push(p.t);continue}
+    const pre=p.k==='P'?'P: ':'',chunks=chunkText(p.t,330);
+    if(slide.length&&!onlyRub())flush();
+    chunks.forEach((c,i)=>{if(i>0)flush();slide.push((i===0?pre:'')+c)});
+  }
+  flush();
+  return out.join('\n\n');
+}
+
+/* ---------------- Roteiro da Missa ---------------- */
+function mk(kind,label,extra={}){return Object.assign({id:uid(),kind,label,ref:null,text:'',cat:''},extra)}
+function buildMass(dateStr,type){
+  const L=litDay(parseISO(dateStr));
+  const it=[],k=key=>(libKey(key)||{}).id||null;
+  const sec=l=>it.push(mk('section',l));
+  const slot=(l,cat,key)=>it.push(mk('lib',l,{cat,ref:key?k(key):null}));
+  const txt=(l,t='',extra={})=>it.push(mk('text',l,{text:t,...extra}));
+  if(type==='livre')return it;
+  const full=type!=='semanal';
+  sec('Ritos iniciais');
+  slot('Canto de entrada','Entrada');
+  slot('Saudação','Ordinário da Missa','saudacao');
+  slot('Ato penitencial','Ato penitencial','confesso');
+  if(L.gloria)slot('Glória','Glória','gloria');
+  txt('Oração do dia');
+  sec('Liturgia da Palavra');
+  txt('Primeira leitura','',{reading:'1'});
+  txt('Salmo responsorial','',{reading:'salmo'});
+  if(L.second&&full)txt('Segunda leitura','',{reading:'2'});
+  slot('Aclamação ao Evangelho','Aclamação');
+  txt('Evangelho',`O Senhor esteja convosco.
+R. Ele está no meio de nós.
+
+Proclamação do Evangelho de Jesus Cristo segundo ${L.evangelist||'___'}.
+R. Glória a vós, Senhor.`,{reading:'ev'});
+  txt('Homilia');
+  if(L.credo&&full)slot('Profissão de fé','Ordinário da Missa','credo');
+  txt('Oração dos fiéis','R. Senhor, escutai a nossa prece.');
+  sec('Liturgia Eucarística');
+  slot('Apresentação das oferendas','Ofertório');
+  txt('Orai, irmãos e irmãs',`Orai, irmãos e irmãs, para que o meu e o vosso sacrifício seja aceito por Deus Pai todo-poderoso.
+R. Receba o Senhor por tuas mãos este sacrifício, para glória do seu nome, para nosso bem e de toda a santa Igreja.`);
+  txt('Oração sobre as oferendas');
+  slot('Diálogo do Prefácio','Ordinário da Missa','prefacio');
+  slot('Oração Eucarística (com Prefácio e Santo)','Orações Eucarísticas','oe2');
+  sec('Rito da Comunhão');
+  slot('Pai-Nosso','Ordinário da Missa','painosso');
+  txt('Saudação da paz',`A paz do Senhor esteja sempre convosco.
+R. O amor de Cristo nos uniu.`);
+  slot('Cordeiro de Deus','Cordeiro','cordeiro');
+  txt('Eis o Cordeiro de Deus',`Felizes os convidados para a Ceia do Senhor. Eis o Cordeiro de Deus, que tira o pecado do mundo.
+R. Senhor, eu não sou digno de que entreis em minha morada, mas dizei uma palavra e serei salvo.`);
+  slot('Canto de comunhão','Comunhão');
+  if(full)slot('Pós-comunhão / ação de graças','Pós-comunhão');
+  txt('Oração depois da comunhão');
+  sec('Ritos finais');
+  txt('Avisos da comunidade');
+  slot('Bênção final','Ordinário da Missa','bencao');
+  slot('Canto final','Final');
+  return it;
+}
+
+/* ---------------- Motor de slides ---------------- */
+function fitSize(lines){
+  // tamanho em cqh que faz o bloco caber em ~80% da altura do slide
+  const W=153;  // largura útil (86cqw) expressa em cqh numa tela 16:9
+  for(let fs=8.6;fs>=3;fs-=.2){
+    const ef=fs*(S.settings.scale||1);       // tamanho efetivo com o ajuste do usuário
+    const cpl=Math.floor(W/(ef*.56));
+    // quebra por palavras, como o navegador faz
+    const rows=lines.reduce((n,l)=>{let r=1,w=0;for(const word of l.split(/\s+/)){const len=word.length+(w?1:0);if(w+len>cpl&&w){r++;w=word.length}else w+=len}return n+r},0);
+    if(rows*ef*1.28+lines.length*ef*.28<=67)return fs;
+  }
+  return 3;
+}
+// Divide um parágrafo longo em pedaços por frase (para não virar letra miúda no telão)
+function chunkText(t,max=340){
+  if(t.length<=max)return[t];
+  const parts=t.split(/(?<=[.;:!?])\s+/),out=[];let cur='';
+  for(const s of parts){if(cur&&(cur+' '+s).length>max){out.push(cur);cur=s}else cur=cur?cur+' '+s:s}
+  if(cur)out.push(cur);return out;
+}
+// Troca "Papa N." / "Bispo N." pelos nomes definidos em Ajustes
+function applyNames(t){
+  const st=S.settings;
+  if(st.papa)t=t.replace(/([Pp]apa),?\s+N\*?\.?\*?(?=[\s,;.)]|$)/g,`$1 ${st.papa}`);
+  if(st.bispo){t=t.replace(/([Bb]ispo)\s+N\*?\.?\*?(?=[\s,;.)]|$)/g,`$1 ${st.bispo}`);t=t.replace(/\ba N\., que é Bispo/g,`a ${st.bispo}, que é Bispo`)}
+  return t;
+}
+function textSlides(text,cap,meta){
+  const out=[];
+  applyNames(text).split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).forEach(b=>{
+    const lines=b.split('\n').map(s=>s.trim()).filter(Boolean);
+    // bloco com um único parágrafo enorme → vários slides
+    const big=lines.findIndex(l=>l.length>420);
+    if(big>=0){
+      const m=lines[big].match(/^(P:\s*|R\.\s*|T:\s*)?(.*)$/),chunks=chunkText(m[2],340);
+      chunks.forEach((c,i)=>{
+        const ls=[...(i===0?lines.slice(0,big):[]),(i===0&&m[1]?m[1]:'')+c,...(i===chunks.length-1?lines.slice(big+1):[])];
+        out.push({t:'txt',lines:ls,cap,fs:fitSize(ls),...meta});
+      });
+    }else out.push({t:'txt',lines,cap,fs:fitSize(lines),...meta});
+  });
+  return out;
+}
+// 1ª leitura, salmo e 2ª leitura: o slide mostra só a referência bíblica (o leitor lê no Lecionário)
+const refOnly=it=>it.kind==='text'&&it.reading&&it.reading!=='ev';
+function itemSlides(item,meta={}){
+  const m={label:item.label,...meta};
+  if(item.kind==='section')return[{t:'sec',title:item.label,...m}];
+  let text='',cap=item.label,sub='';
+  if(item.kind==='lib'){const L=lib(item.ref);if(L){text=L.text;cap=L.type==='canto'?L.title:item.label;sub=L.title}}
+  else if(refOnly(item))return[{t:'ref',title:item.label,sub:item.cite||'',...m}];
+  else{text=item.text;sub=item.cite||'';if(item.cite)cap=item.label+' · '+item.cite}
+  const plain=(text||'').replace(/^R\.\s*$/gm,'').trim();
+  if(!plain)return[{t:'title',title:item.label,sub,...m}];
+  return textSlides(text,cap,m);
+}
+/* ---------------- Capa: arte sacra ligada ao Evangelho do dia ----------------
+   Acervo de obras de arte sacra e ícones em DOMÍNIO PÚBLICO (Wikimedia Commons).
+   [arquivo, cena, artista, referências evangélicas]. Arquivo começando com "=" é servido no tamanho original. */
+const ART={
+ anun:['f/fe/Angelico%2C_prado.jpg','Anunciação','Fra Angelico','Lc 1,26-38'],
+ jose:['2/2c/Guido_Reni_-_Saint_Joseph_and_the_Christ_Child_-_Google_Art_Project.jpg','São José com o Menino Jesus','Guido Reni','Mt 1,16-24'],
+ visit:['3/30/Pontormo-visitation-after-restorationRGB.jpg','Visitação de Maria a Isabel','Pontormo','Lc 1,39-56'],
+ jb:['f/fb/Pieter_Bruegel_the_Elder_-_The_Sermon_of_Saint_John_the_Baptist_-_Google_Art_Project.jpg','Pregação de São João Batista','Pieter Bruegel, o Velho','Mt 3,1-12; Mc 1,1-8; Lc 3,1-18; Jo 1,6-8; Jo 1,19-28; Lc 1,57-80; Mt 11,2-19; Lc 7,18-35; Mc 6,14-29; Jo 3,22-36'],
+ nat:['=3/31/Giotto_di_Bondone_-_No._17_Scenes_from_the_Life_of_Christ_-_1._Nativity_-_Birth_of_Jesus_-_WGA09193.jpg','Natividade do Senhor','Giotto','Lc 2,1-14; Jo 1,1-18'],
+ past:['9/95/Adoration_of_the_shepherds%2C_by_Gerard_van_Honthorst.jpg','Adoração dos pastores','Gerard van Honthorst','Lc 2,15-21'],
+ apres:['=9/95/Giotto_di_Bondone_-_No._19_Scenes_from_the_Life_of_Christ_-_3._Presentation_of_Christ_at_the_Temple_-_WGA09197.jpg','Apresentação do Senhor no Templo','Giotto','Lc 2,22-40'],
+ dout:['=7/7b/Giotto_di_Bondone_-_No._22_Scenes_from_the_Life_of_Christ_-_6._Christ_among_the_Doctors_-_WGA09200.jpg','Jesus entre os doutores','Giotto','Lc 2,41-52'],
+ magos:['8/8c/Gentile_da_fabriano%2C_adorazione_dei_magi.jpg','Adoração dos Magos','Gentile da Fabriano','Mt 2,1-12'],
+ fuga:['=a/a1/Giotto_di_Bondone_-_No._20_Scenes_from_the_Life_of_Christ_-_4._Flight_into_Egypt_-_WGA09198.jpg','Fuga para o Egito','Giotto','Mt 2,13-23'],
+ bat:['9/92/Piero_della_Francesca_-_Battesimo_di_Cristo_%28National_Gallery%2C_London%29.jpg','Batismo do Senhor','Piero della Francesca','Mt 3,13-17; Mc 1,7-11; Lc 3,15-22; Jo 1,29-34'],
+ tent:['3/37/Duccio_-_The_Temptation_on_the_Mount.jpg','Tentação de Cristo no deserto','Duccio di Buoninsegna','Mt 4,1-11; Mc 1,12-13; Lc 4,1-13'],
+ voc:['e/e6/Duccio_di_Buoninsegna%2C_The_Calling_of_the_Apostles_Peter_and_Andrew%2C_1308-1311%2C_NGA_282.jpg','Vocação de Pedro e André','Duccio di Buoninsegna','Mt 4,12-25; Mc 1,14-20; Jo 1,35-51; Mt 10,1-42; Mc 3,13-19; Mc 6,7-13; Lc 6,12-16; Lc 9,1-6; Lc 10,1-24'],
+ pesca:['c/cc/Raphael_-_The_Miraculous_Draft_of_Fishes_-_Google_Art_Project.jpg','Pesca milagrosa','Rafael','Lc 5,1-11; Jo 21,1-14'],
+ serm:['9/9c/Carl_Bloch_-_The_Sermon_on_the_Mount.jpg','Sermão da Montanha','Carl Bloch','Mt 5,1-48; Mt 6,1-34; Mt 7,1-29; Lc 6,17-49; Lc 11,1-13; Lc 4,14-30; Mc 1,21-28; Lc 12,1-59; Lc 14,1-35'],
+ cana:['=a/a0/Giotto_di_Bondone_-_No._24_Scenes_from_the_Life_of_Christ_-_8._Marriage_at_Cana_-_WGA09202.jpg','Bodas de Caná','Giotto','Jo 2,1-12'],
+ vend:['d/d4/El_Greco_Christ_Driving_the_Money_Changers_from_the_Temple.jpg','Purificação do Templo','El Greco','Jo 2,13-25; Mt 21,12-17; Mc 11,15-19; Lc 19,45-48'],
+ samar:['d/d4/Duccio_di_Buoninsegna_-_Christ_and_the_Samaritan_Woman_-_Google_Art_Project.jpg','Jesus e a Samaritana','Duccio di Buoninsegna','Jo 4,1-42'],
+ cego:['9/94/El_Greco_015.jpg','Jesus cura o cego','El Greco','Jo 9,1-41; Mc 10,46-52; Lc 18,35-43; Mt 20,29-34; Mc 8,22-26; Mt 9,27-34; Mc 7,31-37; Mc 1,29-39; Lc 4,38-44; Jo 5,1-18; Mc 2,1-12; Lc 5,17-26; Mt 9,1-8; Mt 8,5-17; Lc 7,1-10'],
+ mat:['4/48/The_Calling_of_Saint_Matthew-Caravaggo_%281599-1600%29.jpg','Vocação de São Mateus','Caravaggio','Mt 9,9-13; Mc 2,13-17; Lc 5,27-32'],
+ temp:['f/f3/Rembrandt_Christ_in_the_Storm_on_the_Lake_of_Galilee.jpg','Jesus acalma a tempestade','Rembrandt','Mt 8,23-27; Mc 4,35-41; Lc 8,22-25'],
+ aguas:['=3/30/Po_vodam_1888.jpg','Jesus caminha sobre as águas','Ivan Aivazovsky','Mt 14,22-36; Jo 6,16-21; Mc 6,45-56'],
+ semea:['=8/87/Pieter_Bruegel_the_Elder_-_Landscape_with_the_Parable_of_the_Sower_-_WGA03340.jpg','Parábola do semeador','Pieter Bruegel, o Velho','Mt 13,1-52; Mc 4,1-34; Lc 8,4-18; Lc 13,18-21'],
+ mult:['9/93/Giovanni_Lanfranco_-_Miracle_of_the_Bread_and_Fish_-_WGA12454.jpg','Multiplicação dos pães e peixes','Giovanni Lanfranco','Mt 14,13-21; Mc 6,30-44; Lc 9,10-17; Jo 6,1-15; Mt 15,29-39; Mc 8,1-10'],
+ ceia2:['f/f6/La_%C3%9Altima_Cena_%28Juan_de_Juanes%29_%28restaurada%29.jpg','A Última Ceia — instituição da Eucaristia','Juan de Juanes','Jo 6,22-71; Mt 26,26-30; Mc 14,12-26; Lc 22,7-20'],
+ ceia:['b/bb/Leonardo_da_Vinci_-_The_Last_Supper_high_res.jpg','A Última Ceia','Leonardo da Vinci','Jo 13,21-38; Mt 26,14-25; Lc 22,21-38; Jo 14,1-31; Jo 15,1-27; Jo 16,1-33; Jo 17,1-26'],
+ lava:['=a/ad/Giotto_di_Bondone_-_No._30_Scenes_from_the_Life_of_Christ_-_14._Washing_of_Feet_-_WGA09215.jpg','Lava-pés','Giotto','Jo 13,1-20'],
+ chaves:['b/b4/Entrega_de_las_llaves_a_San_Pedro_%28Perugino%29.jpg','Entrega das chaves a Pedro','Pietro Perugino','Mt 16,13-28; Mc 8,27-38; Lc 9,18-27; Jo 21,15-25'],
+ transf:['=5/51/Transfiguration_Raphael.jpg','Transfiguração do Senhor','Rafael','Mt 17,1-9; Mc 9,2-13; Lc 9,28-36'],
+ samb:['1/1a/Jacopo_Bassano_-_The_Good_Samaritan_-_Google_Art_Project.jpg','O Bom Samaritano','Jacopo Bassano','Lc 10,25-37'],
+ marta:['4/4f/Johannes_%28Jan%29_Vermeer_-_Christ_in_the_House_of_Martha_and_Mary_-_Google_Art_Project.jpg','Jesus na casa de Marta e Maria','Johannes Vermeer','Lc 10,38-42'],
+ prod:['9/91/Rembrandt_Harmensz._van_Rijn_-_The_Return_of_the_Prodigal_Son.jpg','O retorno do filho pródigo','Rembrandt','Lc 15,11-32'],
+ bpast:['d/db/%22The_good_Shepherd%22_mosaic_-_Mausoleum_of_Galla_Placidia.jpg','O Bom Pastor (mosaico)','Mausoléu de Gala Placídia, Ravena','Jo 10,1-42; Lc 15,1-10; Mt 18,1-14'],
+ laz:['=5/55/Giotto_di_Bondone_-_No._25_Scenes_from_the_Life_of_Christ_-_9._Raising_of_Lazarus_-_WGA09204.jpg','Ressurreição de Lázaro','Giotto','Jo 11,1-57'],
+ zaq:['=e/e2/Brooklyn_Museum_-_Zacchaeus_in_the_Sycamore_Awaiting_the_Passage_of_Jesus_%28Zach%C3%A9e_sur_le_sycomore_attendant_le_passage_de_J%C3%A9sus%29_-_James_Tissot.jpg','Zaqueu no sicômoro','James Tissot','Lc 19,1-10'],
+ jairo:['3/35/Voskreshenie_docheri_Iaira_%281871%29_by_Vasiliy_Polenov.jpg','Ressurreição da filha de Jairo','Vasily Polenov','Mc 5,21-43; Lc 8,40-56; Mt 9,18-26; Lc 7,11-17'],
+ lepr:['b/ba/Brooklyn_Museum_-_The_Healing_of_Ten_Lepers_%28Gu%C3%A9rison_de_dix_l%C3%A9preux%29_-_James_Tissot_-_overall.jpg','A cura dos dez leprosos','James Tissot','Lc 17,11-19; Mc 1,40-45; Mt 8,1-4; Lc 5,12-16'],
+ adult:['b/b9/Christ_and_the_adulteress_-_Lucas_Cranach_the_Elder.jpg','Jesus e a mulher adúltera','Lucas Cranach, o Velho','Jo 8,1-11'],
+ uncao:['a/a8/Dierick_Bouts_%281410_-_6.5.1475%29_-_Christ_in_the_House_of_the_Pharisee_Simon_-_533A_-_Gem%C3%A4ldegalerie.jpg','Jesus na casa de Simão, o fariseu','Dieric Bouts','Lc 7,36-50; Jo 12,1-11; Mc 14,1-11; Mt 26,6-13'],
+ entr:['=b/b1/Giotto_-_Scrovegni_-_-26-_-_Entry_into_Jerusalem.jpg','Entrada de Jesus em Jerusalém','Giotto','Mt 21,1-11; Mc 11,1-11; Lc 19,28-44; Jo 12,12-19'],
+ horto:['a/a3/Mantegna%2C_Andrea_-_Agony_in_the_Garden_-_National_Gallery%2C_London.jpg','Agonia no Horto das Oliveiras','Andrea Mantegna','Mt 26,36-56; Mc 14,32-52; Lc 22,39-53; Jo 18,1-11'],
+ cruz:['d/d7/Cristo_crucificado.jpg','Cristo crucificado','Diego Velázquez','Mt 27,1-66; Mc 15,1-47; Lc 23,1-56; Jo 18,12-40; Jo 19,1-42; Jo 3,13-21; Jo 12,20-36; Mt 26,57-75; Mc 14,53-72'],
+ ress:['=e/e5/Resurrection_%28Piero_della_Francesca%29.jpeg','A Ressurreição','Piero della Francesca','Mt 28,1-15; Mc 16,1-8; Lc 24,1-12; Jo 20,1-10; Jo 5,19-30; Jo 6,37-40'],
+ mada:['4/44/Angelico%2C_noli_me_tangere.jpg','Jesus aparece a Maria Madalena','Fra Angelico','Jo 20,11-18; Mc 16,9-14'],
+ emaus:['4/4d/1602-3_Caravaggio%2CSupper_at_Emmaus_National_Gallery%2C_London.jpg','A ceia de Emaús','Caravaggio','Lc 24,13-35'],
+ tome:['e/e5/The_Incredulity_of_Saint_Thomas-Caravaggio_%281601-2%29.jpg','A incredulidade de São Tomé','Caravaggio','Jo 20,19-31; Lc 24,36-45'],
+ asc:['=0/04/Giotto_di_Bondone_-_No._38_Scenes_from_the_Life_of_Christ_-_22._Ascension_-_WGA09226.jpg','Ascensão do Senhor','Giotto','Mt 28,16-20; Mc 16,15-20; Lc 24,46-53'],
+ pent:['d/d3/Pentecost%C3%A9s_%28El_Greco%2C_c._1600%29_Prado.jpg','Pentecostes','El Greco',''],
+ juizo:['=f/f6/Fra_Angelico_-_Last_Judgement_%28detail%29_-_WGA00469.jpg','Os eleitos no Juízo Final','Fra Angelico','Mt 25,14-46; Mt 24,1-51; Mc 13,1-37; Lc 21,5-38; Lc 17,20-37; Lc 12,35-48'],
+ virg:['f/f8/%28Venice%29_The_Parable_of_the_Wise_and_Foolish_Virgins_by_Alessandro_Varotari_-_Gallerie_Accademia.jpg','Parábola das virgens prudentes','Alessandro Varotari','Mt 25,1-13'],
+ trin:['1/1d/Andrey_Rublev_-_%D0%A1%D0%B2._%D0%A2%D1%80%D0%BE%D0%B8%D1%86%D0%B0_-_Google_Art_Project.jpg','Santíssima Trindade (ícone)','Andrei Rublev',''],
+ sfam:['6/69/Sagrada_Familia_del_pajarito_%28Murillo%29.jpg','Sagrada Família','Bartolomé Esteban Murillo',''],
+ vlad:['3/37/Virgin_of_Vladimir.jpg','Santa Maria, Mãe de Deus (ícone de Vladimir)','Ícone bizantino, séc. XII',''],
+ imac:['=d/d9/Bartolom%C3%A9_Esteban_Perez_Murillo_-_Immaculate_Conception_-_WGA16401.jpg','Imaculada Conceição','Bartolomé Esteban Murillo',''],
+ assun:['=9/9e/Tizian_041.jpg','Assunção de Nossa Senhora','Ticiano',''],
+ santos:['a/aa/Schottm%C3%BCller_-_Angelico_-_Pala_di_Fiesole_predella_-_NG.jpg','Cristo glorificado com todos os santos','Fra Angelico',''],
+ pp:['7/76/Greco%2C_El_-_Sts_Peter_and_Paul.jpg','São Pedro e São Paulo','El Greco',''],
+ panto:['1/16/CHRIST_PANTOCRATOR-SINAI%286th_Century%29.jpg','Cristo Pantocrator (ícone do Sinai)','Ícone bizantino, séc. VI','']
+};
+const artUrl=k=>{const f=ART[k][0];return f[0]==='='?'https://upload.wikimedia.org/wikipedia/commons/'+f.slice(1):'https://upload.wikimedia.org/wikipedia/commons/thumb/'+f+'/1280px-'+f.split('/').pop()};
+const artThumb=k=>{const f=ART[k][0].replace(/^=/,'');return 'https://upload.wikimedia.org/wikipedia/commons/thumb/'+f+'/250px-'+f.split('/').pop()};
+const ART_FEAST=[[/natividade de sao joao/,'jb'],[/natal do senhor/,'nat'],[/sagrada familia/,'sfam'],[/mae de deus/,'vlad'],[/epifania/,'magos'],[/batismo do senhor/,'bat'],[/apresentacao do senhor/,'apres'],[/sao jose/,'jose'],[/anunciacao/,'anun'],[/ramos/,'entr'],[/ceia do senhor/,'lava'],[/paixao do senhor \(|santa cruz|sagrado coracao/,'cruz'],[/vigilia pascal|pascoa na ressurreicao|fieis defuntos/,'ress'],[/ascensao/,'asc'],[/pentecostes/,'pent'],[/trindade/,'trin'],[/corpo e sangue/,'ceia2'],[/rei do universo/,'panto'],[/transfiguracao/,'transf'],[/assuncao/,'assun'],[/todos os santos/,'santos'],[/pedro e .*paulo/,'pp'],[/imaculada|aparecida/,'imac']];
+const ART_SEASON={'Advento':'anun','Natal':'nat','Quaresma':'tent','Semana Santa':'cruz','Páscoa':'ress','Tempo Comum':'panto'};
+const BOOKS={mt:'Mt',mateus:'Mt',mc:'Mc',marcos:'Mc',lc:'Lc',lucas:'Lc',jo:'Jo',joao:'Jo'};
+// "Mt 9,35–10,1.6-8" → {b:'Mt',segs:[[9035,10001],[10006,10008]]} (cada trecho de versículos separado)
+function parseRef(r){
+  const parts=fold(String(r||'')).replace(/[–—]/g,'-').split(/[;(]/);
+  const m=parts[0].match(/^\s*([a-z]+)\.?\s*(\d+)\s*,\s*(\d+)[a-z]?(.*)$/);
+  if(!m||!BOOKS[m[1]])return null;
+  const segs=[];let ch=+m[2];
+  const walk=(v,rest)=>{let cur=[ch*1000+v,ch*1000+v];
+    for(const t of rest.matchAll(/([-.])\s*(\d+)[a-z]?(?:\s*,\s*(\d+))?/g)){
+      if(t[1]==='-'){if(t[3]){ch=+t[2];cur[1]=ch*1000+(+t[3])}else cur[1]=ch*1000+(+t[2])}
+      else{segs.push(cur);if(t[3]){ch=+t[2];cur=[ch*1000+(+t[3]),ch*1000+(+t[3])]}else cur=[ch*1000+(+t[2]),ch*1000+(+t[2])]}
+    }
+    segs.push(cur)};
+  walk(+m[3],m[4]);
+  for(const p of parts.slice(1)){const q=p.match(/^\s*(\d+)\s*,\s*(\d+)[a-z]?(.*)$/);if(q){ch=+q[1];walk(+q[2],q[3])}}
+  segs.forEach(s=>{if(s[1]<s[0])s[1]=s[0]});
+  return {b:BOOKS[m[1]],segs};
+}
+let ART_IDX=null;
+function artByRef(cite){
+  const q=parseRef(cite);if(!q)return null;
+  if(!ART_IDX){ART_IDX={};for(const [k,a] of Object.entries(ART))for(const r of a[3].split(';')){const p=parseRef(r);if(p)(ART_IDX[k]=ART_IDX[k]||[]).push(...p.segs.map(s=>({b:p.b,s:s[0],e:s[1]})))}}
+  let best=null;
+  for(const [k,rs] of Object.entries(ART_IDX)){
+    let sc=0,len=0;
+    for(const [s,e] of q.segs){let mx=0;for(const x of rs){if(x.b!==q.b)continue;const ov=Math.min(x.e,e)-Math.max(x.s,s)+1;if(ov>mx){mx=ov}}sc+=mx}
+    if(sc<=0)continue;
+    len=rs.filter(x=>x.b===q.b).reduce((a,x)=>a+(x.e-x.s),0);
+    if(!best||sc>best.sc||(sc===best.sc&&len<best.len))best={k,sc,len};
+  }
+  return best&&best.k;
+}
+const evCite=p=>((p.items||[]).find(i=>i.reading==='ev')||{}).cite||'';
+function autoArt(p){
+  const L=p.date?litDay(parseISO(p.date)):null;
+  if(L){const f=fold(L.name);const hit=ART_FEAST.find(([re])=>re.test(f));if(hit)return{k:hit[1],why:'Pela celebração: '+L.name}}
+  const c=evCite(p),k=c&&artByRef(c);
+  if(k)return{k,why:'Pelo Evangelho do dia ('+c+')'};
+  const s=L?ART_SEASON[L.season]:null;
+  return{k:s||'panto',why:(c?'Cena do Evangelho ('+c+') fora do acervo — ':'Informe a referência do Evangelho para escolher a cena do dia — ')+'imagem do '+(L?L.season:'tempo litúrgico')};
+}
+function coverArt(p){
+  const c=p.cover||{mode:'auto'};
+  if(c.mode==='off')return null;
+  if(c.mode==='img'&&c.img)return{key:null,url:c.img,credit:c.credit||'Imagem própria da paróquia',scene:c.credit||'Imagem própria',why:'Imagem enviada por você'};
+  let k=null,why='Escolhida manualmente no acervo de arte sacra';
+  if(c.mode==='art'&&ART[c.art])k=c.art;else({k,why}=autoArt(p));
+  const A=ART[k];
+  return{key:k,url:artUrl(k),credit:`${A[2]} — ${A[1]} · domínio público (Wikimedia Commons)`,scene:A[1],artist:A[2],why};
+}
+function coverSlide(p,o={}){
+  const a=coverArt(p);if(!a)return null;
+  const L=p.date?litDay(parseISO(p.date)):null,d=p.date?parseISO(p.date):null;
+  return{t:'cover',img:o.coverImg||a.url,title:L?L.name:p.title,date:d?`${WD[d.getDay()]}, ${d.getDate()} de ${MES[d.getMonth()]} de ${d.getFullYear()}`:'',ev:evCite(p),kick:S.parish||'Santa Missa',credit:a.credit,label:'Capa',item:-1};
+}
+// reduz a imagem enviada (cabe no armazenamento do navegador)
+function fileToCover(file){return new Promise((ok,err)=>{const r=new FileReader();r.onerror=err;r.onload=()=>{const im=new Image();im.onerror=err;im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85))};im.src=r.result};r.readAsDataURL(file)})}
+async function urlToData(u){try{if(u.startsWith('data:'))return u;const b=await (await fetch(u)).blob();return await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)})}catch(e){return u}}
+async function pickCover(p){
+  const cur=p.cover||{mode:'auto'},auto=autoArt(p);
+  const tile=(k,i)=>`<button type="submit" class="artT ${cur.mode==='art'&&cur.art===k?'on':''}" value="${100+i}" title="${esc(ART[k][1]+' — '+ART[k][2])}"><img loading="lazy" src="${artThumb(k)}" alt="" onerror="this.onerror=null;this.src='${artUrl(k)}'"><span>${esc(ART[k][1])}</span></button>`;
+  const keys=Object.keys(ART);
+  const pr=modal('Imagem de capa — arte sacra',`
+    <p class="small muted" style="margin-top:0">Obras de arte sacra e ícones católicos em domínio público. A opção automática escolhe a cena pelo <b>Evangelho do dia</b> (ou pela solenidade).</p>
+    <div class="row" style="gap:8px;margin-bottom:10px;flex-wrap:wrap">
+      <button type="submit" class="btn sm ${cur.mode==='auto'||!cur.mode?'pri':''}" value="1">Automática — ${esc(ART[auto.k][1])}</button>
+      <label class="btn sm" style="cursor:pointer">Enviar imagem própria…<input type="file" id="cvUp" accept="image/*" style="display:none"></label>
+      <button type="submit" class="btn sm ${cur.mode==='off'?'pri':''}" value="2">Sem capa</button>
+    </div>
+    <input type="search" id="cvQ" placeholder="Filtrar: Natal, Páscoa, Giotto, Caravaggio…" style="width:100%;margin-bottom:10px">
+    <div class="artG">${keys.map(tile).join('')}</div>`,[{label:'Fechar'}]);
+  const d=$('#dlg');d.classList.add('wide');
+  $('#cvQ').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
+  $('#cvQ').oninput=e=>{const q=fold(e.target.value);$$('.artT').forEach(b=>b.style.display=!q||fold(b.title).includes(q)?'':'none')};
+  $('#cvUp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const img=await fileToCover(f);p.cover={mode:'img',img,credit:f.name.replace(/\.[^.]+$/,'')};d.close('99')}catch(x){toast('Não foi possível ler a imagem')}};
+  const r=await pr;d.classList.remove('wide');
+  if(r===1)p.cover={mode:'auto'};else if(r===2)p.cover={mode:'off'};else if(r>=100)p.cover={mode:'art',art:keys[r-100]};
+  return r>0;
+}
+
+function presSlides(p,o={}){const out=[];const cv=coverSlide(p,o);if(cv)out.push(cv);p.items.forEach((it,i)=>itemSlides(it,{item:i}).forEach(s=>out.push(s)));return out}
+
+function slideCss(){return `
+.stage{aspect-ratio:16/9;container-type:size;position:relative;overflow:hidden;width:100%;background:#000}
+.sl{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:5cqh 7cqw 7cqh;background:var(--bg);color:var(--fg);font-family:Arial,Helvetica,sans-serif}
+.sl .ln{margin:0 0 .28em;line-height:1.28;font-size:var(--fs);text-wrap:balance}
+.sl .ln.r{color:var(--resp);font-weight:700}
+.sl .ln.r b{font-weight:800}
+.sl .ln .pm{color:var(--resp);font-weight:700;font-size:.8em}
+.sl .ln.rb{color:var(--resp);font-style:italic;font-size:calc(var(--fs)*.6);font-family:Arial,Helvetica,sans-serif;letter-spacing:.02em}
+.sl.up .ln{text-transform:uppercase}
+.sl .cap{position:absolute;left:3.2cqw;bottom:3.6cqh;font:600 2.5cqh/1 Arial,Helvetica,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.55;max-width:70cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.sl .pr{position:absolute;right:3.2cqw;bottom:3.6cqh;font:500 2.3cqh Arial,Helvetica,sans-serif;opacity:.4}
+.sl.lb::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.3cqh;background:var(--lit)}
+.sl.sec h1{font-size:10cqh;letter-spacing:.06em;text-transform:uppercase;color:var(--resp);margin:0;font-weight:700}
+.sl.sec h1::before,.sl.sec h1::after{content:"";display:block;width:14cqh;height:.5cqh;background:var(--lit);margin:3cqh auto}
+.sl.title .tt{font-size:9cqh;font-weight:700;margin:0}
+.sl.title .ss{font-size:4.6cqh;opacity:.7;margin-top:2cqh;font-style:italic}
+.sl.ref .tt{font-size:6cqh;font-weight:600;margin:0;letter-spacing:.08em;text-transform:uppercase;color:var(--resp)}
+.sl.ref .tt::after{content:"";display:block;width:14cqh;height:.5cqh;background:var(--lit);margin:3.2cqh auto}
+.sl.ref .rf{font-size:12cqh;font-weight:700;line-height:1.15;margin:0;max-width:86cqw}
+.sl.ref .rf.sm{font-size:8.5cqh}
+.sl.cover{padding:0;flex-direction:row;justify-content:flex-start;background:#15110c;color:#f7f0e3}
+.sl.cover .cvbg{position:absolute;inset:-6cqh;background-size:cover;background-position:center;filter:blur(3cqh) brightness(.33) saturate(1.1)}
+.sl.cover .cvart{position:relative;height:100%;flex:0 0 auto;max-width:60cqw;display:flex;align-items:center;padding-left:5cqw;box-sizing:border-box}
+.sl.cover .cvart img{display:block;max-height:86cqh;max-width:55cqw;object-fit:contain;box-shadow:0 1cqh 5cqh #000c;outline:.35cqh solid #d9b86a66}
+.sl.cover .cvtx{position:relative;flex:1;min-width:0;padding:0 5cqw 0 4.5cqw;text-align:left}
+.sl.cover .cvk{font-size:2.7cqh;letter-spacing:.2em;text-transform:uppercase;color:#e3c27a;margin:0 0 2.2cqh;font-weight:700}
+.sl.cover h1{font-size:6.6cqh;line-height:1.12;margin:0;font-weight:700}
+.sl.cover h1.lg{font-size:5cqh}
+.sl.cover h1::after{content:"";display:block;width:12cqh;height:.6cqh;background:var(--lit);margin:3.4cqh 0}
+.sl.cover .cvd{font-size:3.4cqh;margin:0 0 1.4cqh;opacity:.9}
+.sl.cover .cvev{font-size:3.6cqh;margin:0;color:#e3c27a;font-weight:700}
+.sl.cover .cvcr{position:absolute;right:2.4cqw;bottom:2.6cqh;font-size:1.65cqh;opacity:.55;max-width:56cqw;text-align:right}
+.sl.black{background:#000!important}
+.sl.black *{display:none}
+.sl.logo .tt{font-size:6cqh;opacity:.85}
+`}
+function themeVars(color){
+  const st=S.settings,hex=COLORS[color]||COLORS.verde;
+  const t={claro:['#ffffff','#1d1a16','#a3172a'],escuro:['#111214','#f4f1ea','#f2c46b'],pergaminho:['#f4ecd8','#2b241a','#8d1c26']}[st.theme]||['#fff','#1d1a16','#a3172a'];
+  return `--bg:${t[0]};--fg:${t[1]};--resp:${t[2]};--lit:${hex}`;
+}
+function slideHtml(s,color,opts={}){
+  if(!s)return `<div class="sl black"></div>`;
+  const st=S.settings,cls=['sl'];
+  if(st.litBar)cls.push('lb');
+  if(st.upper)cls.push('up');
+  if(opts.black)cls.push('black');
+  const v=themeVars(color);
+  if(s.t==='sec')return `<div class="${cls.join(' ')} sec" style="${v}"><h1>${esc(s.title)}</h1></div>`;
+  if(s.t==='cover'){const u=esc(s.img);return `<div class="${cls.join(' ')} cover" style="${v}"><div class="cvbg" style="background-image:url('${u}')"></div><div class="cvart"><img src="${u}" alt=""></div><div class="cvtx"><p class="cvk">${esc(s.kick)}</p><h1 class="${s.title.length>38?'lg':''}">${esc(s.title)}</h1>${s.date?`<p class="cvd">${esc(s.date)}</p>`:''}${s.ev?`<p class="cvev">Evangelho · ${esc(s.ev)}</p>`:''}</div><div class="cvcr">${esc(s.credit)}</div></div>`}
+  if(s.t==='ref')return `<div class="${cls.join(' ')} ref" style="${v}"><p class="tt">${esc(s.title)}</p>${s.sub?`<p class="rf ${s.sub.length>22?'sm':''}">${esc(s.sub)}</p>`:''}</div>`;
+  if(s.t==='title'||s.t==='logo')return `<div class="${cls.join(' ')} title ${s.t==='logo'?'logo':''}" style="${v}"><p class="tt">${esc(s.title)}</p>${s.sub?`<div class="ss">${esc(s.sub)}</div>`:''}</div>`;
+  const fs=(s.fs*(st.scale||1)).toFixed(2);
+  const lines=s.lines.map(l=>{
+    if(/^~\s/.test(l))return `<p class="ln rb">${esc(l.slice(2))}</p>`;          // rubrica
+    const p=l.match(/^P:\s*(.*)$/);
+    if(p)return `<p class="ln"><span class="pm">P:</span> ${esc(p[1])}</p>`;       // presidente
+    const m=l.match(/^(R\.|T\.|T:|Todos:)\s*(.*)$/);                              // assembleia
+    return m?`<p class="ln r"><b>${esc(m[1])}</b> ${esc(m[2])}</p>`:`<p class="ln">${esc(l)}</p>`;
+  }).join('');
+  return `<div class="${cls.join(' ')}" style="${v};--fs:${fs}cqh">${lines}${st.caption&&s.cap?`<div class="cap">${esc(s.cap)}</div>`:''}${opts.n?`<div class="pr">${opts.n}</div>`:''}</div>`;
+}
+const stage=(inner,attrs='')=>`<div class="stage" ${attrs}>${inner}</div>`;
+function refreshSlideCss(){$('#slideCss').textContent=slideCss()}
+
+/* ---------------- UI helpers ---------------- */
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+function modal(title,body,buttons){
+  const d=$('#dlg');
+  d.innerHTML=`<form method="dialog"><div class="mh">${esc(title)}</div><div class="mb">${body}</div><div class="mf">${buttons.map((b,i)=>`<button class="btn ${b.pri?'pri':''}" value="${i}" ${b.pri?'autofocus':''}>${esc(b.label)}</button>`).join('')}</div></form>`;
+  return new Promise(res=>{d.onclose=()=>res(Number(d.returnValue));d.returnValue='-1';d.showModal()});
+}
+function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+const typeLabel={dominical:'Dominical',semanal:'Semanal',festa:'Festa / Solenidade',livre:'Livre'};
+
+/* ---------------- Roteador ---------------- */
+let cleanup=null;
+function route(){
+  if(cleanup){cleanup();cleanup=null}
+  const h=location.hash.slice(2).split('/');
+  const r=h[0]||'hoje';
+  $$('#side nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r||(r==='editar'&&a.dataset.r==='apresentacoes')||(r==='operar'&&a.dataset.r==='apresentacoes')));
+  const V={hoje:vHoje,apresentacoes:vPres,editar:vEditor,operar:vOperar,acervo:vAcervo,ajustes:vAjustes,equipe:vEquipe}[r]||vHoje;
+  $('#main').scrollTop=0;
+  V(h[1]);
+}
+function sideToday(){
+  const L=litDay(D(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()));
+  document.documentElement.style.setProperty('--lit',L.hex);
+  $('#sideToday').innerHTML=`<div style="opacity:.6;font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Hoje</div><span class="sw"></span>${esc(L.name)}<div style="opacity:.6;margin-top:4px">Ano ${L.cycle} (domingos) · ${L.wcycle} (semana)</div>`;
+}
+
+/* ---------------- Tela: Calendário ---------------- */
+let calCursor=null,calSel=null;
+function vHoje(){
+  const now=new Date(),today=D(now.getFullYear(),now.getMonth(),now.getDate());
+  calSel=calSel||today;calCursor=calCursor||D(today.getFullYear(),today.getMonth(),1);
+  const L=litDay(calSel);
+  const y=calCursor.getFullYear(),m=calCursor.getMonth();
+  const first=D(y,m,1),start=addD(first,-first.getDay());
+  let cells='';
+  for(let i=0;i<42;i++){
+    const d=addD(start,i),ld=litDay(d);
+    cells+=`<button data-d="${iso(d)}" title="${esc(ld.name)}" class="${d.getMonth()!==m?'out':''} ${same(d,calSel)?'sel':''} ${same(d,today)?'td':''} ${d.getDay()===0?'sun':''}">${d.getDate()}<i style="background:${ld.hex};${ld.color==='branco'?'box-shadow:0 0 0 1px #c9bb95':''}"></i></button>`;
+  }
+  const existing=S.pres.filter(p=>p.date===iso(calSel));
+  const next=[...Array(8)].map((_,i)=>addD(today,i)).filter(d=>d.getDay()===0||litDay(d).rank==='solenidade'||litDay(d).rank==='festa').slice(0,3);
+  $('#main').innerHTML=`<div class="wrap">
+  <h1 class="pg">Calendário litúrgico</h1>
+  <p class="sub">Escolha o dia e gere o roteiro da Missa com os slides já na ordem do rito.</p>
+  <div class="grid2">
+    <div class="card">
+      <div class="day"><div class="bar" style="background:${L.hex};${L.color==='branco'?'box-shadow:0 0 0 1px #c9bb95':''}"></div><div style="flex:1">
+        <div class="muted small">${WD[calSel.getDay()]}, ${calSel.getDate()} de ${MES[calSel.getMonth()]} de ${calSel.getFullYear()}</div>
+        <h2>${esc(L.name)}</h2>
+        <div class="kv">
+          <span>Tempo <b>${esc(L.season)}</b></span>
+          <span>Cor <b>${esc(L.color)}</b></span>
+          <span>Grau <b>${esc(L.rank)}</b></span>
+          <span>Ano <b>${L.cycle}</b> (dominical) · <b>${L.wcycle}</b> (ferial)</span>
+        </div>
+        <div class="kv" style="margin-top:8px">
+          <span>Glória <b>${L.gloria?'sim':'não'}</b></span>
+          <span>Creio <b>${L.credo?'sim':'não'}</b></span>
+          <span>2ª leitura <b>${L.second?'sim':'não'}</b></span>
+          ${L.evangelist?`<span>Evangelho <b>${L.evangelist}</b></span>`:''}
+        </div>
+        <div class="row" style="margin-top:16px">
+          <button class="btn pri" id="mkDay">+ Criar apresentação deste dia</button>
+          ${existing.map(p=>`<a class="btn" href="#/editar/${p.id}">Abrir: ${esc(p.title.slice(0,32))}…</a>`).join('')}
+        </div>
+      </div></div>
+      <p class="note">O calendário segue as regras gerais do Missal com as transferências usadas no Brasil (Epifania, Ascensão, São Pedro e São Paulo, Assunção e Todos os Santos no domingo). Memórias e festas locais não estão incluídas. Confira sempre com o Diretório Litúrgico da CNBB.</p>
+      <h3 style="font:700 16px Arial,Helvetica,sans-serif;margin:18px 0 8px">Próximas celebrações</h3>
+      ${next.map(d=>{const x=litDay(d);return `<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span class="chip"><span class="d" style="background:${x.hex}"></span>${br(d)}</span><span style="flex:1">${esc(x.name)}</span><button class="btn sm" data-go="${iso(d)}">Ver</button></div>`}).join('')}
+    </div>
+    <div class="card">
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn sm ghost" id="cPrev">‹</button>
+        <b style="flex:1;text-align:center;font:700 17px Arial,Helvetica,sans-serif;text-transform:capitalize">${MES[m]} ${y}</b>
+        <button class="btn sm ghost" id="cNext">›</button>
+      </div>
+      <div class="cal">${['D','S','T','Q','Q','S','S'].map(x=>`<div class="h">${x}</div>`).join('')}${cells}</div>
+      <div class="row small muted" style="margin-top:12px;gap:14px">${Object.entries(COLORS).map(([k,v])=>`<span><span class="chip" style="padding:0;border:none"><span class="d" style="background:${v}"></span></span> ${k}</span>`).join('')}</div>
+      <button class="btn sm" style="margin-top:12px" id="cToday">Ir para hoje</button>
+    </div>
+  </div></div>`;
+  $$('.cal button').forEach(b=>b.onclick=()=>{calSel=parseISO(b.dataset.d);if(calSel.getMonth()!==m)calCursor=D(calSel.getFullYear(),calSel.getMonth(),1);vHoje()});
+  $$('[data-go]').forEach(b=>b.onclick=()=>{calSel=parseISO(b.dataset.go);calCursor=D(calSel.getFullYear(),calSel.getMonth(),1);vHoje()});
+  $('#cPrev').onclick=()=>{calCursor=D(y,m-1,1);vHoje()};
+  $('#cNext').onclick=()=>{calCursor=D(y,m+1,1);vHoje()};
+  $('#cToday').onclick=()=>{calSel=today;calCursor=D(today.getFullYear(),today.getMonth(),1);vHoje()};
+  $('#mkDay').onclick=()=>newPres(iso(calSel));
+}
+
+/* ---------------- Tela: Apresentações ---------------- */
+let presFilter='todas';
+async function newPres(date){
+  date=date||iso(new Date());
+  const L=litDay(parseISO(date));
+  const def=L.sunday?'dominical':(L.rank==='solenidade'||L.rank==='festa')?'festa':'semanal';
+  const tpls=S.pres.filter(p=>p.template);
+  const r=await modal('Nova apresentação',`
+    <label class="f"><span>Data da celebração</span><input type="date" id="nDate" value="${date}"></label>
+    <div class="small muted" id="nDay" style="margin:-6px 0 12px">${esc(L.name)}</div>
+    <label class="f"><span>Tipo de roteiro</span><select id="nType">${Object.entries(typeLabel).map(([k,v])=>`<option value="${k}" ${k===def?'selected':''}>${v}${k==='livre'?' (em branco)':''}</option>`).join('')}</select></label>
+    <label class="f"><span>Partir de um modelo da paróquia (opcional)</span><select id="nTpl"><option value="">— roteiro padrão gerado pelo calendário —</option>${tpls.map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join('')}</select></label>
+    <label class="f"><span>Horário / comunidade (opcional)</span><input type="text" id="nNote" placeholder="Ex.: 19h — Matriz"></label>`,
+    [{label:'Cancelar'},{label:'Criar e editar',pri:true}]);
+  // Lê valores ao fechar
+  const d=$('#nDate')?.value||date,t=$('#nType')?.value,tp=$('#nTpl')?.value,note=$('#nNote')?.value||'';
+  if(r!==1)return;
+  const LL=litDay(parseISO(d));
+  let items;
+  if(tp){items=JSON.parse(JSON.stringify(pres(tp).items)).map(i=>({...i,id:uid()}))}
+  else items=buildMass(d,t);
+  const p={id:uid(),title:LL.name+(note?' — '+note:''),date:d,type:t,color:LL.color,items,template:false,updated:Date.now(),created:Date.now()};
+  S.pres.unshift(p);save();location.hash='#/editar/'+p.id;
+}
+document.addEventListener('change',e=>{if(e.target.id==='nDate'&&$('#nDay')){const L=litDay(parseISO(e.target.value));$('#nDay').textContent=L.name;$('#nType').value=L.sunday?'dominical':(L.rank==='solenidade'||L.rank==='festa')?'festa':'semanal'}});
+
+function vPres(){
+  const f=presFilter,q=(vPres.q||'').toLowerCase();
+  const list=S.pres.filter(p=>(f==='todas'||(f==='modelos'?p.template:(!p.template&&p.type===f)))&&(!q||p.title.toLowerCase().includes(q)))
+    .sort((a,b)=>a.template-b.template||b.date.localeCompare(a.date));
+  const counts=k=>S.pres.filter(p=>k==='modelos'?p.template:(!p.template&&p.type===k)).length;
+  $('#main').innerHTML=`<div class="wrap">
+  <div class="row"><div class="sp"><h1 class="pg">Apresentações</h1><p class="sub">Cada celebração é uma apresentação. Edite, projete ou leve offline.</p></div>
+  <button class="btn pri" id="np">+ Nova apresentação</button></div>
+  <div class="row" style="margin-bottom:14px">
+    <div class="chips">${[['todas','Todas'],['dominical','Dominicais'],['semanal','Semanais'],['festa','Festas'],['livre','Livres'],['modelos','Modelos']].map(([k,v])=>`<button class="chip ${f===k?'on':''}" data-f="${k}">${v}${k!=='todas'?` · ${counts(k)}`:''}</button>`).join('')}</div>
+    <div class="sp"></div><input type="search" id="pq" placeholder="Procurar…" style="max-width:260px" value="${esc(vPres.q||'')}">
+  </div>
+  <div class="card" style="padding:4px 8px">${list.length?`<table class="tb"><thead><tr><th>Celebração</th><th>Data</th><th>Tipo</th><th>Slides</th><th>Atualizado</th><th></th></tr></thead><tbody>
+  ${list.map(p=>`<tr data-id="${p.id}">
+    <td><span class="chip" style="border:none;padding:0;margin-right:8px"><span class="d" style="background:${COLORS[p.color]}"></span></span><a href="#/editar/${p.id}" style="color:inherit;font-weight:600;text-decoration:none">${esc(p.title)}</a>${p.template?' <span class="chip">modelo</span>':''}</td>
+    <td>${p.template?'—':br(p.date)}</td><td>${typeLabel[p.type]||''}</td><td>${presSlides(p).length}</td>
+    <td class="small muted">${new Date(p.updated).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</td>
+    <td style="text-align:right;white-space:nowrap">
+      <a class="btn sm pri" href="#/operar/${p.id}">▶ Projetar</a>
+      <button class="btn sm" data-a="menu">⋯</button>
+    </td></tr>`).join('')}</tbody></table>`:`<div class="empty">Nenhuma apresentação aqui ainda.<br><br><button class="btn pri" id="np2">Criar a primeira</button></div>`}</div>
+  </div>`;
+  $('#np').onclick=()=>newPres();
+  $('#np2')&&($('#np2').onclick=()=>newPres());
+  $$('[data-f]').forEach(b=>b.onclick=()=>{presFilter=b.dataset.f;vPres()});
+  $('#pq').oninput=e=>{vPres.q=e.target.value;vPres();const i=$('#pq');i.focus();i.setSelectionRange(i.value.length,i.value.length)};
+  $$('[data-a=menu]').forEach(b=>b.onclick=()=>presMenu(b.closest('tr').dataset.id));
+}
+async function presMenu(id){
+  const p=pres(id);
+  const r=await modal(p.title,`<p class="muted small">Escolha uma ação para esta apresentação.</p>`,
+    [{label:'Duplicar'},{label:p.template?'Deixar de ser modelo':'Salvar como modelo'},{label:'Baixar para uso offline'},{label:'Imprimir / PDF'},{label:'Excluir'},{label:'Fechar',pri:true}]);
+  if(r===0){const c=JSON.parse(JSON.stringify(p));c.id=uid();c.title+=' (cópia)';c.template=false;c.updated=Date.now();c.items.forEach(i=>i.id=uid());S.pres.unshift(c);save();toast('Apresentação duplicada');vPres()}
+  if(r===1){p.template=!p.template;save();toast(p.template?'Agora é um modelo — use ao criar novas':'Modelo removido');vPres()}
+  if(r===2)await exportOffline(p);
+  if(r===3)await printPres(p);
+  if(r===4){if(confirm(`Excluir "${p.title}"? Esta ação não pode ser desfeita.`)){S.pres=S.pres.filter(x=>x!==p);save();vPres()}}
+}
+
+/* ---------------- Fontes oficiais das leituras ----------------
+   1) Liturgia Diária — Edições CNBB: texto oficial do Lecionário no Brasil (a data é escolhida no calendário do site).
+   2) Vatican News (Santa Sé) — "Palavra do dia": 1ª leitura e Evangelho pelo calendário romano universal;
+      pode divergir do Brasil quando há transferências (Epifania, Ascensão, Assunção…). */
+const SRC_CNBB='https://liturgiadiaria.edicoescnbb.com.br/';
+const srcVatican=d=>`https://www.vaticannews.va/pt/palavra-do-dia/${d.slice(0,4)}/${d.slice(5,7)}/${d.slice(8,10)}.html`;
+const READ_LBL={'1':'Primeira leitura','salmo':'Salmo responsorial','2':'Segunda leitura','ev':'Evangelho'};
+function readingBox(it,p){
+  return `<div style="background:#f7f3ea;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:4px 0 8px">
+    <label class="f" style="margin-bottom:6px"><span>Referência bíblica (${READ_LBL[it.reading]})</span><input type="text" data-f="cite" value="${esc(it.cite||'')}" placeholder="${it.reading==='salmo'?'Ex.: Sl 146(147A),1-2.3-4 (R. Is 30,18)':it.reading==='ev'?'Ex.: Mt 9,35–10,1.6-8':'Ex.: Is 30,19-21.23-26'}"></label>
+    <div class="small muted" style="margin-bottom:6px">${refOnly(it)?'O slide mostra <b>apenas a referência</b> (o texto é lido no Lecionário). Confira a referência do dia na fonte oficial:':'Copie o texto <b>somente</b> de fonte oficial e confira palavra por palavra:'}</div>
+    <div class="row" style="gap:6px">
+      <a class="btn sm pri" href="${SRC_CNBB}" target="_blank" rel="noopener">Liturgia Diária — Edições CNBB ↗</a>
+      <a class="btn sm" href="${srcVatican(p.date)}" target="_blank" rel="noopener">Vatican News — ${br(p.date)} ↗</a>
+    </div>
+    <div class="small muted" style="margin-top:6px">No site da CNBB, escolha o dia <b>${br(p.date)}</b> no calendário. A Vatican News segue o calendário universal e pode divergir do Brasil.</div>
+  </div>`;
+}
+/* ---------------- Revisão obrigatória antes de exportar ---------------- */
+function hashStr(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)}
+const presSig=p=>hashStr(JSON.stringify(presSlides(p).map(s=>[s.t,s.title,s.sub,s.lines,s.credit,s.ev])));
+const reviewOk=p=>p.review&&p.review.sig===presSig(p);
+function reviewIssues(p){
+  const errs=[],warns=[],ok=[];
+  p.items.forEach(it=>{
+    if(refOnly(it)){
+      if(!it.cite)errs.push(`${it.label}: referência bíblica não informada.`);
+      else if(!it.checked)errs.push(`${it.label} (${it.cite}): referência ainda NÃO conferida com a fonte oficial.`);
+      else ok.push(`${it.label} (${it.cite}): referência conferida.`);
+    }else if(it.kind==='text'&&it.reading){
+      const nm=it.label+(it.cite?` (${it.cite})`:'');
+      if(!it.text.trim()||it.text.trim()===(it.reading==='ev'?'':'R.'))warns.push(`${nm}: sem texto — será projetado só o título.`);
+      if(!it.cite)warns.push(`${it.label}: referência bíblica não informada.`);
+      if(it.text.trim()&&!it.checked)errs.push(`${nm}: texto ainda NÃO marcado como conferido com a fonte oficial.`);
+      else if(it.checked)ok.push(`${nm}: conferido.`);
+    }
+    if(it.kind==='lib'){
+      const L=lib(it.ref);
+      if(L&&L.cat==='Orações Eucarísticas'){
+        if(!L.text)errs.push(`${L.title}: sem texto. Importe as Orações Eucarísticas no Acervo.`);
+        else if(!L.reviewed)errs.push(`${L.title}: importada mas ainda não marcada como revisada no Acervo.`);
+        else ok.push(`${L.title}: revisada.`);
+      }
+      if(!it.ref&&it.cat!=='Orações Eucarísticas')warns.push(`${it.label}: nenhum canto escolhido (aparece só o título).`);
+    }
+  });
+  const txt=presSlides(p).map(s=>(s.lines||[]).join(' ')).join(' ');
+  if(/\bN\.(?=[\s,;*)]|$)|N\*/.test(txt))warns.push('Há “N.” sem nome (Papa, Bispo, fiéis ou santo do dia). Defina os nomes em Ajustes ou edite o texto.');
+  if(/___/.test(txt))warns.push('Há lacunas “___” a preencher (ex.: evangelista).');
+  return {errs,warns,ok};
+}
+async function requireReview(p,acao){
+  const {errs,warns,ok}=reviewIssues(p),rv=p.review;
+  const li=(a,c,ic)=>a.map(x=>`<li style="color:${c};margin:3px 0">${ic} ${esc(x)}</li>`).join('');
+  const d=$('#dlg');
+  const pr=modal('Revisão obrigatória antes de '+acao,`
+    <div style="background:#fff4e5;border:1px solid #f0c27a;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:13.5px">
+      <b>Atenção:</b> textos litúrgicos devem ser fiéis às edições oficiais (Missal Romano e Lecionário — Edições CNBB). O sistema ajuda, mas <b>não substitui a revisão humana</b>. Confira cada slide antes de usar na celebração.
+    </div>
+    <ul style="padding-left:4px;list-style:none;margin:0 0 10px;max-height:220px;overflow:auto;font-size:13.5px">
+      ${li(errs,'#a3242a','✖')}${li(warns,'#9a5b00','⚠')}${li(ok,'var(--ok)','✓')}
+      ${!errs.length&&!warns.length&&!ok.length?'<li class="muted">Nenhum ponto automático encontrado — revise mesmo assim.</li>':''}
+    </ul>
+    ${rv?`<p class="small muted">Última revisão: ${esc(rv.name)} em ${new Date(rv.at).toLocaleString('pt-BR')}${rv.sig!==presSig(p)?' — <b style="color:#a3242a">o conteúdo mudou depois disso</b>':''}.</p>`:''}
+    <label class="f"><span>Nome de quem revisou</span><input type="text" id="rvName" value="${esc(rv?rv.name:'')}" placeholder="Nome completo"></label>
+    <label class="row small" style="align-items:flex-start;gap:8px"><input type="checkbox" id="rvOk" style="margin-top:3px"> <span>Declaro que revisei <b>todos os slides</b> desta apresentação (${presSlides(p).length}), conferi as leituras e as orações com as fontes oficiais e assumo a responsabilidade pelo conteúdo.</span></label>
+    ${errs.length?`<p class="small" style="color:#a3242a;margin-bottom:0">Existem pendências marcadas com ✖. Recomenda-se resolvê-las antes de continuar.</p>`:''}`,
+    [{label:'Voltar e revisar'},{label:'Confirmo — '+acao,pri:true}]);
+  const btn=$('#dlg .btn.pri'),chk=$('#rvOk'),nm=$('#rvName');
+  const upd=()=>{btn.disabled=!(chk.checked&&nm.value.trim().length>=3)};upd();
+  chk.onchange=upd;nm.oninput=upd;
+  const r=await pr;
+  if(r!==1)return false;
+  p.review={name:nm.value.trim(),at:Date.now(),sig:presSig(p)};save();
+  return true;
+}
+
+/* ---------------- Tela: Editor ---------------- */
+let edSel=0;
+function vEditor(id){
+  const p=pres(id);if(!p){location.hash='#/apresentacoes';return}
+  if(edSel>=p.items.length)edSel=0;
+  const L=litDay(parseISO(p.date));
+  const touch=()=>{p.updated=Date.now();save()};
+  const libOptions=(it)=>{
+    const sug=S.library.filter(x=>x.cat===it.cat);
+    const can=S.library.filter(x=>x.type==='canto'&&x.cat!==it.cat).sort((a,b)=>a.title.localeCompare(b.title));
+    const ora=S.library.filter(x=>x.type==='oracao'&&x.cat!==it.cat);
+    const o=x=>`<option value="${x.id}" ${x.id===it.ref?'selected':''}>${esc(x.title)}${x.type==='canto'?' · '+esc(x.cat):''}${!x.text?' (sem texto)':''}</option>`;
+    return `<option value="">— escolher do acervo —</option>${sug.length?`<optgroup label="Sugeridos: ${esc(it.cat)}">${sug.map(o).join('')}</optgroup>`:''}<optgroup label="Cantos">${can.map(o).join('')}</optgroup><optgroup label="Orações">${ora.map(o).join('')}</optgroup>`;
+  };
+  const itemRow=(it,i)=>`<div class="it ${it.kind==='section'?'sec':''} ${i===edSel?'sel':''}" draggable="true" data-i="${i}">
+    <div class="hd" title="Arraste para reordenar">⋮⋮</div>
+    <div>
+      <input class="lbl" value="${esc(it.label)}" data-f="label">
+      ${it.kind==='section'?'<div class="k">divisória de seção</div>':''}
+      ${it.kind==='lib'?`<select data-f="ref" style="display:block;width:100%">${libOptions(it)}</select>`:''}
+      ${it.kind==='text'&&it.reading&&i===edSel?readingBox(it,p):''}
+      ${it.kind==='text'&&i===edSel&&!refOnly(it)?`<textarea data-f="text" placeholder="${it.reading?'Cole aqui o texto copiado da fonte oficial. Linha em branco = novo slide. “R.” marca a resposta do povo.':'Texto do slide. Linha em branco = novo slide. Comece a linha com R. para a resposta da assembleia.'}">${esc(it.text)}</textarea>`:''}
+      ${it.kind==='text'&&it.reading&&i===edSel?`<div class="row small" style="margin-top:6px;gap:8px">${it.reading==='ev'?`<button class="btn sm" data-acl="${it.reading==='ev'?'ev':'lt'}">+ ${it.reading==='ev'?'“Palavra da Salvação”':'“Palavra do Senhor”'}</button>`:''}<label class="row small" style="gap:6px;margin-left:auto;${it.checked?'color:var(--ok)':'color:#a3242a'}"><input type="checkbox" data-f="checked" ${it.checked?'checked':''}> <b>${refOnly(it)?'Conferi a referência com a fonte oficial':'Conferi com a fonte oficial'}</b></label></div>`:''}
+      ${it.kind==='text'&&i!==edSel?`<div class="small muted" style="padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.reading?`<span style="color:${it.checked?'var(--ok)':'#a3242a'}">${it.checked?'✓ conferido':'⚠ não conferido'}</span> · ${esc(it.cite||'sem referência')}${refOnly(it)?'':' · '}`:''}${refOnly(it)?'':it.text?esc(it.text.split('\n')[0]):'<i>slide de título</i>'}</div>`:''}
+    </div>
+    <div class="tools"><button class="btn sm ghost" data-m="-1" title="Subir">↑</button><button class="btn sm ghost" data-m="1" title="Descer">↓</button><button class="btn sm ghost danger" data-del title="Remover">×</button></div>
+  </div>`;
+  const preview=()=>{
+    const it=p.items[edSel];
+    const sl=it?itemSlides(it):[];
+    $('#pv').innerHTML=it?`<div class="row" style="margin-bottom:10px"><b class="sp">${esc(it.label)}</b><span class="small muted">${sl.length} slide${sl.length>1?'s':''}</span>${it.kind==='lib'&&it.ref?`<a class="btn sm" href="#/acervo/${it.ref}">Editar no acervo</a>`:''}</div>
+      <div class="thumbs" style="grid-template-columns:1fr">${sl.slice(0,1).map(s=>stage(slideHtml(s,p.color))).join('')}</div>
+      ${sl.length>1?`<div class="thumbs" style="margin-top:10px">${sl.slice(1).map(s=>`<div class="thumb">${stage(slideHtml(s,p.color))}</div>`).join('')}</div>`:''}`:'<div class="empty">Selecione um item do roteiro</div>';
+    $('#tot').textContent=presSlides(p).length+' slides no total';
+    const ca=coverArt(p);
+    $('#cvCard').innerHTML=ca?`<img src="${esc(ca.key?artThumb(ca.key):ca.url)}" alt=""><div style="flex:1;min-width:0"><b>Capa:</b> ${esc(ca.scene)}${ca.artist?' <span class="muted">— '+esc(ca.artist)+'</span>':''}<div class="small muted">${esc(ca.why)}</div></div><button class="btn sm" id="cvPick">Trocar imagem</button>`:`<div style="flex:1"><b>Sem capa</b><div class="small muted">A apresentação começa direto no roteiro.</div></div><button class="btn sm" id="cvPick">Escolher capa</button>`;
+    $('#cvPick').onclick=async()=>{if(await pickCover(p)){touch();preview()}};
+    const rv=p.review;
+    $('#rvBadge').innerHTML=reviewOk(p)?`<span class="chip" style="color:var(--ok);border-color:#b9dcc6">✓ Revisado por ${esc(rv.name)}</span>`:rv?`<span class="chip" style="color:#9a5b00;border-color:#f0c27a">⚠ Alterado após a revisão</span>`:`<span class="chip" style="color:#a3242a;border-color:#efb7b7">⚠ Revisão pendente</span>`;
+  };
+  $('#main').innerHTML=`<div class="wrap">
+    <div class="row" style="margin-bottom:6px"><a href="#/apresentacoes" class="small">‹ Apresentações</a></div>
+    <div class="row" style="align-items:flex-end;margin-bottom:16px">
+      <label class="f" style="flex:2;margin:0"><span>Título</span><input type="text" id="eT" value="${esc(p.title)}"></label>
+      <label class="f" style="width:170px;margin:0"><span>Data</span><input type="date" id="eD" value="${p.date}"></label>
+      <label class="f" style="width:150px;margin:0"><span>Cor litúrgica</span><select id="eC">${Object.keys(COLORS).map(c=>`<option ${c===p.color?'selected':''}>${c}</option>`).join('')}</select></label>
+      <a class="btn pri" href="#/operar/${p.id}">▶ Projetar</a>
+    </div>
+    <div class="row small muted" style="margin:-6px 0 16px"><span class="chip"><span class="d" style="background:${L.hex}"></span>${esc(L.name)}</span><span id="tot"></span>
+      <span class="sp"></span><span id="rvBadge"></span>
+      <button class="btn sm" id="eExp">Baixar offline</button><button class="btn sm" id="ePdf">PDF</button><button class="btn sm" id="ePptx" title="PowerPoint / Google Slides / LibreOffice">PPTX</button></div>
+    <div class="ed">
+      <div>
+        <div class="cvCard" id="cvCard"></div>
+        <div class="row" style="margin-bottom:10px"><b class="sp">Roteiro</b>
+          <button class="btn sm" data-add="lib">+ Canto/oração</button><button class="btn sm" data-add="text">+ Texto</button><button class="btn sm" data-add="section">+ Seção</button></div>
+        <div class="items" id="items">${p.items.map(itemRow).join('')}</div>
+        ${!p.items.length?'<div class="empty">Roteiro vazio. Adicione itens acima.</div>':''}
+        <div class="row" style="margin-top:14px"><button class="btn sm" id="regen">Refazer roteiro pelo calendário</button></div>
+      </div>
+      <div class="card sticky" id="pv"></div>
+    </div></div>`;
+  preview();
+  $('#eExp').onclick=async()=>{await exportOffline(p);preview()};
+  $('#ePdf').onclick=async()=>{await printPres(p);preview()};
+  $('#ePptx').onclick=async()=>{await exportPptx(p);preview()};
+  $('#eT').oninput=e=>{p.title=e.target.value;touch()};
+  $('#eD').onchange=e=>{p.date=e.target.value;p.color=litDay(parseISO(p.date)).color;touch();vEditor(id)};
+  $('#eC').onchange=e=>{p.color=e.target.value;touch();preview()};
+  $('#regen').onclick=()=>{if(confirm('Substituir o roteiro atual por um novo gerado a partir da data? Os cantos escolhidos serão perdidos.')){p.items=buildMass(p.date,p.type==='livre'?'dominical':p.type);touch();vEditor(id)}};
+  $$('[data-add]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.add;const it=mk(k,k==='section'?'Nova seção':k==='lib'?'Canto':'Texto',{cat:k==='lib'?'Outros':''});
+    p.items.splice(edSel+1,0,it);edSel=Math.min(edSel+1,p.items.length-1);touch();vEditor(id);
+  });
+  const box=$('#items');
+  box.addEventListener('click',e=>{
+    const row=e.target.closest('.it');if(!row)return;const i=+row.dataset.i;
+    const acl=e.target.closest('[data-acl]');
+    if(acl){const it=p.items[i];const add=acl.dataset.acl==='ev'?'Palavra da Salvação.\nR. Glória a vós, Senhor.':'Palavra do Senhor.\nR. Graças a Deus.';if(!it.text.includes(add.split('\n')[0])){it.text=it.text.trimEnd()+(it.text.trim()?'\n\n':'')+add;it.checked=false;touch();vEditor(id)}return}
+    if(e.target.closest('[data-del]')){p.items.splice(i,1);if(edSel>=p.items.length)edSel=p.items.length-1;touch();vEditor(id);return}
+    const mv=e.target.closest('[data-m]');
+    if(mv){const j=i+Number(mv.dataset.m);if(j<0||j>=p.items.length)return;[p.items[i],p.items[j]]=[p.items[j],p.items[i]];edSel=j;touch();vEditor(id);return}
+    if(i!==edSel&&!e.target.matches('input,select,textarea')){edSel=i;vEditor(id);setTimeout(()=>{const t=$('.it.sel textarea');t&&t.focus()},0)}
+    else if(i!==edSel){edSel=i;$$('.it').forEach(r=>r.classList.toggle('sel',+r.dataset.i===i));preview()}
+  });
+  box.addEventListener('input',e=>{
+    const row=e.target.closest('.it');if(!row)return;const it=p.items[+row.dataset.i];const f=e.target.dataset.f;
+    if(f==='label')it.label=e.target.value;
+    if(f==='cite'){it.cite=e.target.value;if(refOnly(it)&&it.checked){it.checked=false;const c=row.querySelector('[data-f=checked]');if(c){c.checked=false;c.closest('label').style.color='#a3242a'}}}
+    if(f==='checked'){it.checked=e.target.checked;e.target.closest('label').style.color=it.checked?'var(--ok)':'#a3242a'}
+    if(f==='text'){it.text=e.target.value;if(it.checked){it.checked=false;const c=row.querySelector('[data-f=checked]');if(c){c.checked=false;c.closest('label').style.color='#a3242a'}}}
+    if(f==='ref')it.ref=e.target.value||null;
+    touch();if(+row.dataset.i===edSel)preview();
+  });
+  box.addEventListener('change',e=>{if(e.target.dataset.f==='ref'){const row=e.target.closest('.it');edSel=+row.dataset.i;$$('.it').forEach(r=>r.classList.toggle('sel',+r.dataset.i===edSel));preview()}});
+  let dragI=null;
+  box.addEventListener('dragstart',e=>{const r=e.target.closest('.it');if(!r||e.target.matches('input,textarea,select'))return;dragI=+r.dataset.i;r.classList.add('drag');e.dataTransfer.effectAllowed='move'});
+  box.addEventListener('dragover',e=>{const r=e.target.closest('.it');if(r&&dragI!==null){e.preventDefault();$$('.it.over').forEach(x=>x.classList.remove('over'));r.classList.add('over')}});
+  box.addEventListener('dragend',()=>{dragI=null;$$('.it').forEach(x=>x.classList.remove('drag','over'))});
+  box.addEventListener('drop',e=>{const r=e.target.closest('.it');if(!r||dragI===null)return;e.preventDefault();const to=+r.dataset.i;const [m]=p.items.splice(dragI,1);p.items.splice(to,0,m);edSel=to;dragI=null;touch();vEditor(id)});
+}
+
+/* ---------------- Tela: Operador ---------------- */
+let proj=null;
+function vOperar(id){
+  const p=pres(id);if(!p){location.hash='#/apresentacoes';return}
+  const slides=presSlides(p);
+  let cur=0,black=false;
+  const html=(i,o={})=>slideHtml(slides[i],p.color,o);
+  const projDoc=()=>proj&&!proj.closed?proj.document:null;
+  const paint=()=>{
+    $('#live').innerHTML=html(cur,{black});
+    $('#nextS').innerHTML=html(cur+1)||'';
+    $('#pos').textContent=`${cur+1} / ${slides.length}`;
+    $('#cl').textContent=slides[cur]?slides[cur].label:'';
+    $$('.thumb').forEach(t=>{const i=+t.dataset.i;t.classList.toggle('cur',i===cur);t.classList.toggle('nx',i===cur+1)});
+    $$('.opidx button').forEach(b=>b.classList.toggle('pri',+b.dataset.it===slides[cur]?.item));
+    const d=projDoc();if(d){d.getElementById('s').innerHTML=html(cur,{black})}
+    const fs=$('#fsStage');if(fs.style.display==='flex')fs.firstChild.innerHTML=html(cur,{black});
+    const th=$(`.thumb[data-i="${cur}"]`),box=$('#thBox');
+    if(th&&box){const top=th.offsetTop;if(top<box.scrollTop||top+th.offsetHeight>box.scrollTop+box.clientHeight)box.scrollTop=top-box.clientHeight/3}
+    $('#bBlack').classList.toggle('pri',black);
+  };
+  const go=i=>{cur=Math.max(0,Math.min(slides.length-1,i));black=false;paint()};
+  const openProj=()=>{
+    proj=window.open('','ambao-projecao','popup,width=1280,height=720');
+    if(!proj){toast('O navegador bloqueou a janela. Permita pop-ups para este endereço.');return}
+    const d=proj.document;
+    d.open();d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Projeção — Ambão</title><style>html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}body{display:flex;align-items:center;justify-content:center}.stage{width:min(100vw,177.78vh)!important}${slideCss()}</style></head><body><div class="stage" id="s"></div><script>document.addEventListener('dblclick',()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen());document.addEventListener('keydown',e=>{if(window.opener)window.opener.postMessage({ambaoKey:e.key},'*')})<\/script></body></html>`);d.close();
+    paint();toast('Arraste a janela para o projetor e dê dois cliques para tela cheia');
+  };
+  const fsLocal=()=>{const fs=$('#fsStage');fs.innerHTML=stage(html(cur,{black}));fs.style.display='flex';fs.requestFullscreen?.().catch(()=>{})};
+  const closeFs=()=>{const fs=$('#fsStage');fs.style.display='none';fs.innerHTML='';if(document.fullscreenElement)document.exitFullscreen()};
+  const items=[...new Set(slides.map(s=>s.item))].filter(i=>i>=0);
+  $('#main').innerHTML=`<div class="wrap" style="max-width:1400px">
+    <div class="row" style="margin-bottom:12px"><a href="#/editar/${p.id}" class="small">‹ Editar roteiro</a><span class="sp"></span><span class="small muted">${esc(p.title)} · ${br(p.date)}</span></div>
+    ${reviewOk(p)?'':`<div style="background:#fff4e5;border:1px solid #f0c27a;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:13.5px">⚠ Esta apresentação <b>ainda não foi revisada</b>${p.review?' (ou mudou depois da revisão)':''}. Confira leituras e orações com as fontes oficiais antes da celebração. <a href="#/editar/${p.id}">Revisar</a></div>`}
+    <div class="op">
+      <div>
+        <div class="live"><span class="tag">AO VIVO</span>${stage('','id="live"')}</div>
+        <div class="opbar" style="margin-top:12px">
+          <button class="btn" id="bPrev">◀ Anterior</button><button class="btn pri" id="bNext">Próximo ▶</button>
+          <b id="pos" style="min-width:70px;text-align:center"></b>
+          <button class="btn" id="bBlack" title="Tecla B">Tela preta</button>
+          <span class="sp"></span>
+          <button class="btn" id="bProj">🖥 Abrir projeção</button><button class="btn" id="bFs" title="Tecla F">Tela cheia aqui</button>
+        </div>
+        <div class="small muted" style="margin-top:8px">Atalhos: <kbd>→</kbd> <kbd>Espaço</kbd> <kbd>PgDn</kbd> próximo · <kbd>←</kbd> <kbd>PgUp</kbd> anterior · <kbd>B</kbd> tela preta · <kbd>F</kbd> tela cheia · <kbd>Esc</kbd> sair. Funciona com passadores de slide (clicker).</div>
+        <div class="small muted" style="margin:16px 0 0">AGORA: <b id="cl" style="color:var(--ink)"></b> — ir direto para:</div>
+        <div class="opidx">${items.map(i=>`<button class="btn sm" data-it="${i}">${esc(p.items[i].label)}</button>`).join('')}</div>
+      </div>
+      <div>
+        <div class="small muted" style="margin-bottom:6px">PRÓXIMO</div>
+        ${stage('','id="nextS"')}
+        <div class="small muted" style="margin:14px 0 6px">TODOS OS SLIDES (${slides.length})</div>
+        <div id="thBox" style="position:relative;max-height:calc(100vh - 330px);min-height:260px;overflow:auto;padding-right:4px">
+          <div class="thumbs" style="grid-template-columns:1fr 1fr">${slides.map((s,i)=>`<div class="thumb" data-i="${i}"><span class="n">${i+1}</span>${stage(html(i))}</div>`).join('')}</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  $('#bPrev').onclick=()=>go(cur-1);$('#bNext').onclick=()=>go(cur+1);
+  $('#bBlack').onclick=()=>{black=!black;paint()};
+  $('#bProj').onclick=openProj;$('#bFs').onclick=fsLocal;
+  $$('.thumb').forEach(t=>t.onclick=()=>go(+t.dataset.i));
+  $$('.opidx button').forEach(b=>b.onclick=()=>go(slides.findIndex(s=>s.item===+b.dataset.it)));
+  const key=k=>{
+    if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k))go(cur+1);
+    else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k))go(cur-1);
+    else if(k==='b'||k==='B'||k==='.'){black=!black;paint()}
+    else if(k==='f'||k==='F')fsLocal();
+    else if(k==='Escape')closeFs();
+    else if(k==='Home')go(0);else if(k==='End')go(slides.length-1);
+    else return false;return true;
+  };
+  const onKey=e=>{if(e.target.matches('input,textarea,select'))return;if(key(e.key))e.preventDefault()};
+  const onMsg=e=>{if(e.data&&e.data.ambaoKey)key(e.data.ambaoKey)};
+  const onFs=()=>{if(!document.fullscreenElement)closeFs()};
+  document.addEventListener('keydown',onKey);window.addEventListener('message',onMsg);document.addEventListener('fullscreenchange',onFs);
+  cleanup=()=>{document.removeEventListener('keydown',onKey);window.removeEventListener('message',onMsg);document.removeEventListener('fullscreenchange',onFs);closeFs()};
+  paint();
+}
+
+/* ---------------- Exportação PPTX (PowerPoint / Google Slides / Impress) ----------------
+   Gerador próprio, sem bibliotecas externas: funciona offline. Texto editável em Arial. */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zipStore(files){ // files: [{name, data:Uint8Array}]
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+  for(const f of files){
+    const nm=enc.encode(f.name),c=crc32(f.data),n=f.data.length;
+    const h=new DataView(new ArrayBuffer(30));
+    [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,dt,2],[12,dd,2],[14,c,4],[18,n,4],[22,n,4],[26,nm.length,2],[28,0,2]].forEach(([o,v,s])=>s===4?h.setUint32(o,v,true):h.setUint16(o,v,true));
+    parts.push(new Uint8Array(h.buffer),nm,f.data);
+    const ch=new DataView(new ArrayBuffer(46));
+    [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,dt,2],[14,dd,2],[16,c,4],[20,n,4],[24,n,4],[28,nm.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,off,4]].forEach(([o,v,s])=>s===4?ch.setUint32(o,v,true):ch.setUint16(o,v,true));
+    cen.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+n;
+  }
+  const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));
+  [[0,0x06054b50,4],[4,0,2],[6,0,2],[8,files.length,2],[10,files.length,2],[12,cs,4],[16,off,4],[20,0,2]].forEach(([o,v,s])=>s===4?e.setUint32(o,v,true):e.setUint16(o,v,true));
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'});
+}
+const xe=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const NS='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
+const XH='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+const PW=12192000,PH=6858000,CQH=PH/100,CQW=PW/100;
+function pptxTheme(color){const m=themeVars(color).match(/#[0-9a-f]{3,6}/gi).map(h=>{h=h.slice(1);return (h.length===3?h.split('').map(c=>c+c).join(''):h).toUpperCase()});return{bg:m[0],fg:m[1],resp:m[2],lit:m[3]}}
+function imgSize(src){return new Promise(ok=>{const im=new Image();im.onload=()=>ok([im.naturalWidth,im.naturalHeight,im]);im.onerror=()=>ok(null);im.src=src})}
+async function pptxImage(dataUrl){
+  if(!dataUrl||!dataUrl.startsWith('data:image/'))return null;
+  const sz=await imgSize(dataUrl);if(!sz)return null;
+  let url=dataUrl,ext=/^data:image\/png/.test(url)?'png':/^data:image\/jpe?g/.test(url)?'jpeg':null;
+  if(!ext){const c=document.createElement('canvas');c.width=sz[0];c.height=sz[1];c.getContext('2d').drawImage(sz[2],0,0);url=c.toDataURL('image/jpeg',.9);ext='jpeg'}
+  const bin=atob(url.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return{data:u,ext,w:sz[0],h:sz[1]};
+}
+async function exportPptx(p){
+  if(!await requireReview(p,'exportar o PPTX'))return;
+  toast('Gerando o PPTX…');
+  const st=S.settings,T=pptxTheme(p.color);
+  const ca=coverArt(p),coverImg=ca?await urlToData(ca.url):null,img=await pptxImage(coverImg);
+  const slides=presSlides(p,{coverImg});
+  const rvTxt=`Revisado por ${p.review.name} em ${new Date(p.review.at).toLocaleString('pt-BR')}`;
+  let id=2;
+  const run=(t,o={})=>`<a:r><a:rPr lang="pt-BR" sz="${Math.round(o.sz)}" b="${o.b?1:0}" i="${o.i?1:0}"${o.cap?' cap="all"':''}${o.spc?` spc="${o.spc}"`:''} dirty="0"><a:solidFill><a:srgbClr val="${o.c||T.fg}">${o.a?`<a:alpha val="${o.a}"/>`:''}</a:srgbClr></a:solidFill><a:latin typeface="Arial"/><a:cs typeface="Arial"/></a:rPr><a:t>${xe(t)}</a:t></a:r>`;
+  const para=(runs,o={})=>`<a:p><a:pPr algn="${o.al||'ctr'}"><a:lnSpc><a:spcPct val="${o.ls||110000}"/></a:lnSpc><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="${Math.round(o.aft||0)}"/></a:spcAft><a:buNone/></a:pPr>${runs}<a:endParaRPr lang="pt-BR" sz="${Math.round(o.esz||1800)}" dirty="0"/></a:p>`;
+  const box=(x,y,w,h,paras,o={})=>`<p:sp><p:nvSpPr><p:cNvPr id="${id++}" name="${o.name||'Texto'} ${id}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${Math.round(x)}" y="${Math.round(y)}"/><a:ext cx="${Math.round(w)}" cy="${Math.round(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="${o.anchor||'ctr'}">${o.fit===false?'<a:noAutofit/>':'<a:normAutofit/>'}</a:bodyPr><a:lstStyle/>${paras}</p:txBody></p:sp>`;
+  const rect=(x,y,w,h,c)=>`<p:sp><p:nvSpPr><p:cNvPr id="${id++}" name="Faixa ${id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${Math.round(x)}" y="${Math.round(y)}"/><a:ext cx="${Math.round(w)}" cy="${Math.round(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${c}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>`;
+  const pic=(x,y,w,h,o={})=>`<p:pic><p:nvPicPr><p:cNvPr id="${id++}" name="Imagem ${id}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2">${o.alpha?`<a:alphaModFix amt="${o.alpha}"/>`:''}</a:blip>${o.src?`<a:srcRect l="${o.src[0]}" t="${o.src[1]}" r="${o.src[2]}" b="${o.src[3]}"/>`:''}<a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="${Math.round(x)}" y="${Math.round(y)}"/><a:ext cx="${Math.round(w)}" cy="${Math.round(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
+  const pt=cq=>cq*5.4*100; // cqh → centésimos de ponto (slide de 7,5 pol = 540 pt)
+  const slideXml=[],slideHasImg=[];
+  for(const s of slides){
+    id=2;let sh='',bg=T.bg,hasImg=false;
+    const lit=st.litBar?rect(0,PH-1.3*CQH,PW,1.3*CQH,T.lit):'';
+    if(s.t==='cover'){
+      bg='15110C';
+      if(img){
+        hasImg=true;
+        const ar=img.w/img.h,sr=PW/PH;let src=[0,0,0,0];
+        if(ar>sr){const k=Math.round((1-sr/ar)/2*100000);src=[k,0,k,0]}else{const k=Math.round((1-ar/sr)/2*100000);src=[0,k,0,k]}
+        sh+=pic(0,0,PW,PH,{alpha:24000,src});
+        let w=55*CQW,h=w/ar;if(h>86*CQH){h=86*CQH;w=h*ar}
+        sh+=pic(5*CQW,(PH-h)/2,w,h);
+        var tx=5*CQW+w+4.5*CQW;
+      }else var tx=8*CQW;
+      const tw=PW-tx-5*CQW,G='E3C27A',L='F7F0E3';
+      sh+=box(tx,8*CQH,tw,80*CQH,
+        para(run(s.kick,{sz:pt(2.7),b:1,c:G,cap:1,spc:300}),{al:'l',aft:pt(2.2),esz:pt(2.7)})+
+        para(run(s.title,{sz:pt(s.title.length>38?5:6.6),b:1,c:L}),{al:'l',ls:100000,aft:pt(3),esz:pt(6)})+
+        (s.date?para(run(s.date,{sz:pt(3.4),c:L,a:90000}),{al:'l',aft:pt(1.4),esz:pt(3.4)}):'')+
+        (s.ev?para(run('Evangelho · '+s.ev,{sz:pt(3.6),b:1,c:G}),{al:'l',esz:pt(3.6)}):''),{name:'Capa'});
+      sh+=box(PW-60*CQW,PH-6*CQH,57.6*CQW,3*CQH,para(run(s.credit,{sz:pt(1.65),c:L,a:55000}),{al:'r',esz:pt(1.65)}),{anchor:'b'});
+      sh+=lit;
+    }else if(s.t==='sec'){
+      sh+=rect((PW-14*CQH)/2,34*CQH,14*CQH,.5*CQH,T.lit)+box(5*CQW,38*CQH,90*CQW,22*CQH,para(run(s.title,{sz:pt(10),b:1,c:T.resp,cap:1,spc:600}),{esz:pt(10)}))+rect((PW-14*CQH)/2,64*CQH,14*CQH,.5*CQH,T.lit)+lit;
+    }else if(s.t==='ref'){
+      sh+=box(7*CQW,14*CQH,86*CQW,12*CQH,para(run(s.title,{sz:pt(6),b:1,c:T.resp,cap:1,spc:400}),{esz:pt(6)}),{anchor:'b'})+rect((PW-14*CQH)/2,30*CQH,14*CQH,.5*CQH,T.lit);
+      if(s.sub)sh+=box(7*CQW,36*CQH,86*CQW,46*CQH,para(run(s.sub,{sz:pt(s.sub.length>22?8.5:12),b:1}),{ls:100000,esz:pt(12)}),{anchor:'t'});
+      sh+=lit;
+    }else if(s.t==='title'||s.t==='logo'){
+      sh+=box(7*CQW,5*CQH,86*CQW,88*CQH,para(run(s.title,{sz:pt(s.t==='logo'?6:9),b:1}),{aft:s.sub?pt(2):0,esz:pt(9)})+(s.sub?para(run(s.sub,{sz:pt(4.6),i:1,a:70000}),{esz:pt(4.6)}):''))+lit;
+    }else{
+      const fs=s.fs*(st.scale||1),cap=st.upper?1:0;
+      const ps=s.lines.map(l=>{
+        if(/^~\s/.test(l))return para(run(l.slice(2),{sz:pt(fs*.6),i:1,c:T.resp,cap}),{aft:pt(fs*.28),esz:pt(fs*.6)});
+        const pm=l.match(/^P:\s*(.*)$/);
+        if(pm)return para(run('P: ',{sz:pt(fs*.8),b:1,c:T.resp})+run(pm[1],{sz:pt(fs),cap}),{aft:pt(fs*.28),esz:pt(fs)});
+        const m=l.match(/^(R\.|T\.|T:|Todos:)\s*(.*)$/);
+        if(m)return para(run(m[1]+' ',{sz:pt(fs),b:1,c:T.resp})+run(m[2],{sz:pt(fs),b:1,c:T.resp,cap}),{aft:pt(fs*.28),esz:pt(fs)});
+        return para(run(l,{sz:pt(fs),cap}),{aft:pt(fs*.28),esz:pt(fs)});
+      }).join('');
+      sh+=box(7*CQW,5*CQH,86*CQW,88*CQH,ps,{name:'Texto'});
+      if(st.caption&&s.cap)sh+=box(3.2*CQW,PH-6.6*CQH,70*CQW,3*CQH,para(run(s.cap,{sz:pt(2.5),b:1,cap:1,spc:200,a:55000}),{al:'l',esz:pt(2.5)}),{anchor:'b',fit:false});
+      sh+=lit;
+    }
+    slideHasImg.push(hasImg);
+    slideXml.push(`${XH}<p:sld ${NS}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="${bg}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>${sh}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`);
+  }
+  const R='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const rels=list=>`${XH}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${list.map(([i,t,g])=>`<Relationship Id="${i}" Type="${t}" Target="${g}"/>`).join('')}</Relationships>`;
+  const n=slideXml.length,enc=new TextEncoder(),files=[];
+  const add=(name,s)=>files.push({name,data:typeof s==='string'?enc.encode(s):s});
+  add('[Content_Types].xml',`${XH}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="png" ContentType="image/png"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>${slideXml.map((_,i)=>`<Override PartName="/ppt/slides/slide${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`).join('')}</Types>`);
+  add('_rels/.rels',rels([['rId1',R+'/officeDocument','ppt/presentation.xml'],['rId2','http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties','docProps/core.xml'],['rId3',R+'/extended-properties','docProps/app.xml']]));
+  const now=new Date().toISOString().replace(/\.\d+Z$/,'Z');
+  add('docProps/core.xml',`${XH}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xe(p.title)}</dc:title><dc:creator>${xe(p.review.name)}</dc:creator><dc:description>${xe(rvTxt)}</dc:description><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`);
+  add('docProps/app.xml',`${XH}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Ambão</Application><Slides>${n}</Slides></Properties>`);
+  add('ppt/presentation.xml',`${XH}<p:presentation ${NS} saveSubsetFonts="1"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>${slideXml.map((_,i)=>`<p:sldId id="${256+i}" r:id="rId${i+3}"/>`).join('')}</p:sldIdLst><p:sldSz cx="${PW}" cy="${PH}"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>`);
+  add('ppt/_rels/presentation.xml.rels',rels([['rId1',R+'/slideMaster','slideMasters/slideMaster1.xml'],['rId2',R+'/theme','theme/theme1.xml'],...slideXml.map((_,i)=>[`rId${i+3}`,R+'/slide',`slides/slide${i+1}.xml`])]));
+  const tree='<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree>';
+  add('ppt/slideMasters/slideMaster1.xml',`${XH}<p:sldMaster ${NS}><p:cSld><p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"/></p:bgRef></p:bg>${tree}</p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle><a:lvl1pPr><a:defRPr sz="4400"><a:latin typeface="Arial"/></a:defRPr></a:lvl1pPr></p:titleStyle><p:bodyStyle><a:lvl1pPr><a:defRPr sz="2800"><a:latin typeface="Arial"/></a:defRPr></a:lvl1pPr></p:bodyStyle><p:otherStyle><a:lvl1pPr><a:defRPr sz="1800"><a:latin typeface="Arial"/></a:defRPr></a:lvl1pPr></p:otherStyle></p:txStyles></p:sldMaster>`);
+  add('ppt/slideMasters/_rels/slideMaster1.xml.rels',rels([['rId1',R+'/slideLayout','../slideLayouts/slideLayout1.xml'],['rId2',R+'/theme','../theme/theme1.xml']]));
+  add('ppt/slideLayouts/slideLayout1.xml',`${XH}<p:sldLayout ${NS} type="blank" preserve="1"><p:cSld name="Em branco">${tree}</p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`);
+  add('ppt/slideLayouts/_rels/slideLayout1.xml.rels',rels([['rId1',R+'/slideMaster','../slideMasters/slideMaster1.xml']]));
+  const sc=(n,v)=>`<a:${n}><a:srgbClr val="${v}"/></a:${n}>`;
+  const fill='<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>';
+  add('ppt/theme/theme1.xml',`${XH}<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Ambão"><a:themeElements><a:clrScheme name="Ambão">${sc('dk1','000000')}${sc('lt1','FFFFFF')}${sc('dk2','1D1A16')}${sc('lt2','F4ECD8')}${sc('accent1','A3172A')}${sc('accent2','2E7D4F')}${sc('accent3','5E3B8F')}${sc('accent4','D67AA0')}${sc('accent5','EFE5CC')}${sc('accent6','B4232C')}${sc('hlink','0563C1')}${sc('folHlink','954F72')}</a:clrScheme><a:fontScheme name="Arial"><a:majorFont><a:latin typeface="Arial"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Arial"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme><a:fmtScheme name="Ambão"><a:fillStyleLst>${fill}${fill}${fill}</a:fillStyleLst><a:lnStyleLst><a:ln w="6350"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="12700"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst>${fill}${fill}${fill}</a:bgFillStyleLst></a:fmtScheme></a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/></a:theme>`);
+  if(img)add('ppt/media/capa.'+img.ext,img.data);
+  slideXml.forEach((x,i)=>{add(`ppt/slides/slide${i+1}.xml`,x);add(`ppt/slides/_rels/slide${i+1}.xml.rels`,rels([['rId1',R+'/slideLayout','../slideLayouts/slideLayout1.xml'],...(slideHasImg[i]?[['rId2',R+'/image','../media/capa.'+img.ext]]:[])]))});
+  const blob=zipStore(files);
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${p.date||'apresentacao'}-${p.title.replace(/[^\wÀ-ú -]+/g,'').slice(0,60).trim().replace(/\s+/g,'-')}.pptx`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast(img||!ca?'PPTX baixado — abre no PowerPoint, Google Slides ou LibreOffice':'PPTX baixado (sem a imagem da capa: verifique a internet)');
+}
+
+/* ---------------- Exportações ---------------- */
+async function exportOffline(p){
+  if(!await requireReview(p,'exportar'))return;
+  const ca=coverArt(p),coverImg=ca?await urlToData(ca.url):null;
+  const slides=presSlides(p,{coverImg}).map(s=>slideHtml(s,p.color));
+  const rvTxt=`Revisado por ${p.review.name} em ${new Date(p.review.at).toLocaleString('pt-BR')}`;
+  const doc=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="ambao-revisao" content="${esc(rvTxt)}"><title>${esc(p.title)}</title><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}body{display:flex;align-items:center;justify-content:center;font-family:Arial,Helvetica,sans-serif}.stage{width:min(100vw,177.78vh)!important}${slideCss()}#h{position:fixed;left:12px;bottom:10px;color:#fff8;font-size:12px;transition:opacity .4s}</style></head><body><div class="stage" id="s"></div><div id="h">${esc(p.title)} · ${esc(rvTxt)} — ←/→ navegar · B tela preta · F tela cheia · <span id="c"></span></div><script>
+const S=${JSON.stringify(slides).replace(/<\//g,'<\\/')};let i=0,b=false;const s=document.getElementById('s'),c=document.getElementById('c'),h=document.getElementById('h');
+function r(){s.innerHTML=b?'<div class="sl black"></div>':S[i];c.textContent=(i+1)+'/'+S.length;h.style.opacity=1;clearTimeout(r.t);r.t=setTimeout(()=>h.style.opacity=0,2500)}
+document.onkeydown=e=>{const k=e.key;if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){i=Math.min(S.length-1,i+1);b=false}else if(['ArrowLeft','ArrowUp','PageUp'].includes(k)){i=Math.max(0,i-1);b=false}else if(k==='b'||k==='B'||k==='.')b=!b;else if(k==='f'||k==='F')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();else if(k==='Home')i=0;else if(k==='End')i=S.length-1;else return;e.preventDefault();r()};
+document.onclick=e=>{i=e.clientX>innerWidth/3?Math.min(S.length-1,i+1):Math.max(0,i-1);b=false;r()};r();
+<\/script></body></html>`;
+  download(`${p.date}-${p.title.replace(/[^\wÀ-ú -]+/g,'').slice(0,60).trim().replace(/\s+/g,'-')}.html`,doc,'text/html');
+  toast('Arquivo baixado — abre em qualquer navegador, sem internet');
+}
+async function printPres(p){
+  if(!await requireReview(p,'gerar o PDF'))return;
+  const w=window.open('','_blank');if(!w){toast('Permita pop-ups para imprimir');return}
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(p.title)}</title><style>@page{size:1280px 720px;margin:0}body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.stage{width:1280px;height:720px;page-break-after:always;break-after:page}${slideCss()}</style></head><body>${presSlides(p).map(s=>stage(slideHtml(s,p.color))).join('')}<script>addEventListener('load',()=>setTimeout(()=>print(),300))<\/script></body></html>`);
+  w.document.close();
+}
+
+/* ---------------- Tela: Acervo ---------------- */
+let acTab='canto',acCat='',acQ='';
+function vAcervo(openId){
+  const isC=acTab==='canto';
+  const cats=isC?CATS:PCATS;
+  const list=S.library.filter(x=>x.type===acTab&&(!acCat||x.cat===acCat)&&(!acQ||(x.title+' '+x.text).toLowerCase().includes(acQ.toLowerCase()))).sort((a,b)=>a.title.localeCompare(b.title));
+  const nC=S.library.filter(x=>x.type==='canto').length,nO=S.library.length-nC;
+  $('#main').innerHTML=`<div class="wrap">
+  <div class="row"><div class="sp"><h1 class="pg">Acervo litúrgico</h1><p class="sub">Cantos e orações da paróquia. Ficam guardados aqui e servem a todas as apresentações.</p></div>
+    <button class="btn" id="impOE">Importar Orações Eucarísticas</button><button class="btn" id="imp">Importar cantos</button><button class="btn pri" id="add">+ Novo ${isC?'canto':'texto'}</button></div>
+  <div class="row" style="margin-bottom:12px">
+    <div class="chips"><button class="chip ${isC?'on':''}" data-t="canto">Cantos · ${nC}</button><button class="chip ${!isC?'on':''}" data-t="oracao">Orações e ordinário · ${nO}</button></div>
+    <div class="sp"></div>
+    <select id="acC" style="max-width:200px"><option value="">Todas as categorias</option>${cats.map(c=>`<option ${c===acCat?'selected':''}>${c}</option>`).join('')}</select>
+    <input type="search" id="acQ" placeholder="Procurar título ou letra…" style="max-width:260px" value="${esc(acQ)}">
+  </div>
+  <div class="card" style="padding:4px 8px">${list.length?`<table class="tb"><thead><tr><th>Título</th><th>Categoria</th><th>Slides</th><th>Início</th><th></th></tr></thead><tbody>
+  ${list.map(x=>`<tr><td><b>${esc(x.title)}</b>${!x.text?' <span class="chip" style="color:#a3242a">sem texto</span>':x.cat==='Orações Eucarísticas'?(x.reviewed?' <span class="chip" style="color:var(--ok)">✓ revisada</span>':' <span class="chip" style="color:#9a5b00">⚠ revisar</span>'):''}</td><td><span class="chip">${esc(x.cat)}</span></td><td>${x.text?textSlides(x.text,'').length:0}</td><td class="small muted" style="max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc((x.text||'').split('\n')[0])}</td><td style="text-align:right"><button class="btn sm" data-e="${x.id}">Editar</button></td></tr>`).join('')}
+  </tbody></table>`:`<div class="empty">Nada encontrado.</div>`}</div>
+  ${!isC?`<p class="note">As Orações Eucarísticas vêm do documento da sua paróquia (Missal Romano, 3ª edição — Edições CNBB). Use <b>Importar Orações Eucarísticas</b>, depois abra cada uma, confira slide a slide com o Missal e marque “Revisei este texto”. Sem essa marca, a exportação mostra a pendência.</p>`:''}
+  </div>`;
+  $$('[data-t]').forEach(b=>b.onclick=()=>{acTab=b.dataset.t;acCat='';vAcervo()});
+  $('#acC').onchange=e=>{acCat=e.target.value;vAcervo()};
+  $('#acQ').oninput=e=>{acQ=e.target.value;vAcervo();const i=$('#acQ');i.focus();i.setSelectionRange(i.value.length,i.value.length)};
+  $$('[data-e]').forEach(b=>b.onclick=()=>editLib(b.dataset.e));
+  $('#add').onclick=()=>editLib(null);
+  $('#imp').onclick=importBulk;
+  $('#impOE').onclick=importOE;
+  if(openId&&lib(openId))editLib(openId);
+}
+async function editLib(id){
+  const x=id?lib(id):{id:uid(),type:acTab,title:'',cat:acTab==='canto'?'Entrada':'Orações diversas',text:''};
+  const cats=x.type==='canto'?CATS:PCATS;
+  const used=id?S.pres.filter(p=>p.items.some(i=>i.ref===id)).length:0;
+  const r=await modal(id?'Editar':'Novo',`
+    <div class="row" style="align-items:flex-start">
+      <div style="flex:1.2;min-width:240px">
+        <label class="f"><span>Título</span><input type="text" id="lT" value="${esc(x.title)}"></label>
+        <label class="f"><span>Categoria</span><select id="lC">${cats.map(c=>`<option ${c===x.cat?'selected':''}>${c}</option>`).join('')}</select></label>
+        <label class="f"><span>Texto — linha em branco separa os slides · “R.” marca a resposta</span><textarea id="lX" style="min-height:260px">${esc(x.text)}</textarea></label>
+      </div>
+      <div style="flex:1;min-width:200px"><div class="small muted" style="margin-bottom:6px">Prévia <span id="lN"></span></div><div id="lP" style="display:grid;gap:8px;max-height:430px;overflow:auto"></div></div>
+    </div>
+    ${x.cat==='Orações Eucarísticas'?`<label class="row small" style="gap:8px;align-items:flex-start;background:#fff4e5;border:1px solid #f0c27a;border-radius:8px;padding:8px 10px"><input type="checkbox" id="lRv" ${x.reviewed?'checked':''} style="margin-top:3px"> <span><b>Revisei este texto</b> slide a slide com o Missal Romano (3ª edição típica — Edições CNBB). Se o texto for alterado, esta marca é retirada.</span></label>`:''}
+    ${used?`<p class="small muted">Usado em ${used} apresentação(ões).</p>`:''}`,
+    id?[{label:'Excluir'},{label:'Cancelar'},{label:'Salvar',pri:true}]:[{label:'Cancelar'},{label:'Salvar',pri:true}]);
+  // (os valores são lidos depois do fechamento)
+  void r;
+}
+// Prévia ao vivo e gravação do modal do acervo
+document.addEventListener('input',e=>{
+  if(e.target.id==='lX'){const rv=$('#lRv');if(rv)rv.checked=false}   // texto mudou → precisa revisar de novo
+  if(e.target.id==='lX'||e.target.id==='lT')libPreview();
+});
+function libPreview(){const t=$('#lX');if(!t)return;const sl=textSlides(t.value,$('#lT').value);$('#lN').textContent=`(${sl.length} slide${sl.length===1?'':'s'})`;$('#lP').innerHTML=sl.map(s=>stage(slideHtml(s,'verde'))).join('')}
+const _editLib=editLib;
+editLib=async function(id){
+  const p=_editLib(id);setTimeout(libPreview,0);
+  const d=$('#dlg');
+  await new Promise(res=>{const h=()=>{d.removeEventListener('close',h);res()};d.addEventListener('close',h)});
+  const btn=Number(d.returnValue);
+  const isNew=!id,saveBtn=isNew?1:2,delBtn=isNew?-9:0;
+  const title=$('#lT').value.trim(),cat=$('#lC').value,text=$('#lX').value.replace(/\r/g,'');
+  if(btn===saveBtn){
+    if(!title){toast('Dê um título');return}
+    const rvEl=$('#lRv');
+    if(isNew)S.library.push({id:uid(),type:acTab,title,cat,text,reviewed:!!(rvEl&&rvEl.checked)});
+    else Object.assign(lib(id),{title,cat,text,reviewed:!!(rvEl&&rvEl.checked)});
+    save();toast('Salvo no acervo');
+  }else if(btn===delBtn){
+    if(confirm('Excluir do acervo? Apresentações que usam este item vão mostrar só o título.')){S.library=S.library.filter(x=>x.id!==id);save()}
+  }
+  if(location.hash.startsWith('#/acervo/'))history.replaceState(null,'','#/acervo');
+  if(location.hash.startsWith('#/acervo'))vAcervo();
+  return p;
+};
+async function importOE(){
+  const pr=modal('Importar Orações Eucarísticas',`
+    <div style="background:#f7f3ea;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px">
+      <b class="small">Tem o arquivo <i>oracoes-eucaristicas.json</i>?</b> Escolha aqui e pronto:
+      <input type="file" id="oeJ" accept=".json,application/json" style="display:block;margin-top:6px">
+    </div>
+    <p class="small muted" style="margin:0 0 8px">Ou copie do PDF:</p>
+    <ol class="small" style="padding-left:18px;margin-top:0;line-height:1.6">
+      <li>Abra o PDF das Orações Eucarísticas (3ª edição típica do Missal Romano) no navegador ou no leitor de PDF.</li>
+      <li>Selecione tudo (<kbd>Ctrl</kbd>+<kbd>A</kbd>) e copie (<kbd>Ctrl</kbd>+<kbd>C</kbd>).</li>
+      <li>Cole abaixo (<kbd>Ctrl</kbd>+<kbd>V</kbd>) ou escolha um arquivo .txt com o mesmo texto.</li>
+    </ol>
+    <p class="small muted">O sistema reconhece cada oração pelo título (“Oração Eucarística…”), as falas do presidente (<b>P:</b>), as respostas do povo (<b>T:</b>), as rubricas e as alternativas (“Ou:”).</p>
+    <textarea id="oeTx" style="min-height:200px;font-family:Arial,Helvetica,sans-serif;font-size:13px" placeholder="Cole aqui o texto copiado do PDF…"></textarea>
+    <input type="file" id="oeF" accept=".txt,text/plain" style="margin-top:8px">`,
+    [{label:'Cancelar'},{label:'Analisar texto',pri:true}]);
+  $('#oeJ').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{const d=JSON.parse(await fl.text());const o=d.oracoes||{};let k=0;
+    for(const [key,v] of Object.entries(o)){const L=libKey(key);if(L&&v&&v.text){Object.assign(L,{text:v.text,reviewed:true,source:d.fonte||'Arquivo das Orações Eucarísticas'});k++}}
+    if(!k)throw 0;save();$('#dlg').close('-1');toast(k+' Orações Eucarísticas importadas');vAcervo()}catch(_){toast('Arquivo inválido')}};
+  const r=await pr;
+  if(r!==1)return;
+  let raw=$('#oeTx').value;const f=$('#oeF').files[0];if(f)raw+='\n'+await f.text();
+  const found=parseOE(raw);
+  if(!found.length){toast('Nenhuma Oração Eucarística reconhecida. Confira se o texto copiado contém os títulos “Oração Eucarística…”.');return}
+  const nice=o=>{const base=(OE_LIST.find(([k])=>k===o.key)||[])[1];return base||o.title};
+  const r2=await modal(`${found.length} oração(ões) reconhecida(s)`,`
+    <table class="tb small"><thead><tr><th>Oração</th><th>Slides</th><th>Situação</th></tr></thead><tbody>
+    ${found.map(o=>{const ex=libKey(o.key);return `<tr><td>${esc(nice(o))}</td><td>${textSlides(o.text,'').length}</td><td>${ex&&ex.text?'<span style="color:#9a5b00">substituirá o texto atual</span>':'nova'}</td></tr>`}).join('')}
+    </tbody></table>
+    <div style="background:#fff4e5;border:1px solid #f0c27a;border-radius:8px;padding:10px 12px;margin-top:12px;font-size:13.5px">
+      A conversão é automática e <b>pode conter erros</b> (quebras de linha, hifens, trechos fora de lugar). Depois de importar, abra cada oração no Acervo, confira com o Missal e marque <b>“Revisei este texto”</b>.
+    </div>`,
+    [{label:'Cancelar'},{label:'Importar',pri:true}]);
+  if(r2!==1)return;
+  found.forEach(o=>{
+    let x=libKey(o.key);
+    if(!x){x={id:uid(),type:'oracao',key:o.key,cat:'Orações Eucarísticas'};S.library.push(x)}
+    Object.assign(x,{title:nice(o),text:o.text,reviewed:false,source:'Missal Romano, 3ª ed. típica — importado em '+new Date().toLocaleDateString('pt-BR')});
+  });
+  save();acTab='oracao';acCat='Orações Eucarísticas';toast(`${found.length} oração(ões) importada(s) — revise cada uma`);vAcervo();
+}
+async function importBulk(){
+  const r=await modal('Importar cantos em lote',`
+    <p class="small muted" style="margin-top:0">Cole vários cantos de uma vez. Cada um começa com uma linha <b># Título | Categoria</b>. Ou escolha arquivos .txt (um canto por arquivo; o nome do arquivo vira o título).</p>
+    <textarea id="bk" style="min-height:220px" placeholder="# Meu canto de entrada | Entrada&#10;Primeira estrofe&#10;segunda linha&#10;&#10;R. Refrão do canto&#10;&#10;# Outro canto | Comunhão&#10;..."></textarea>
+    <input type="file" id="bkF" accept=".txt,text/plain" multiple style="margin-top:10px">`,
+    [{label:'Cancelar'},{label:'Importar',pri:true}]);
+  if(r!==1)return;
+  let n=0;const add=(title,cat,text)=>{title=title.trim();if(!title||!text.trim())return;S.library.push({id:uid(),type:'canto',title,cat:CATS.includes(cat)?cat:'Outros',text:text.trim()});n++};
+  const parse=(raw,fallback)=>{raw=raw.replace(/\r/g,'');if(!/^# /m.test(raw)){add(fallback||raw.split('\n')[0],'Outros',fallback?raw:raw.split('\n').slice(1).join('\n'));return}
+    raw.split(/^# /m).filter(s=>s.trim()).forEach(chunk=>{const [h,...rest]=chunk.split('\n');const [t,c]=h.split('|').map(s=>(s||'').trim());add(t,c||'Outros',rest.join('\n'))})};
+  const txt=$('#bk').value;if(txt.trim())parse(txt);
+  const files=[...$('#bkF').files];
+  for(const f of files)parse(await f.text(),f.name.replace(/\.txt$/i,''));
+  save();toast(`${n} canto(s) importado(s)`);vAcervo();
+}
+
+/* ---------------- Tela: Ajustes ---------------- */
+function vAjustes(){
+  const st=S.settings;
+  const sample=textSlides(`Proclamação do Evangelho de Jesus Cristo segundo Lucas.
+R. Glória a vós, Senhor.`,'Evangelho')[0];
+  $('#main').innerHTML=`<div class="wrap">
+  <h1 class="pg">Ajustes</h1><p class="sub">Aparência dos slides e cópia de segurança do conteúdo da paróquia.</p>
+  <div class="grid2">
+    <div class="card">
+      <label class="f"><span>Nome da paróquia / comunidade</span><input type="text" id="sP" value="${esc(S.parish)}" placeholder="Ex.: Paróquia São José"></label>
+      <div class="row" style="gap:10px;align-items:flex-start">
+        <label class="f" style="flex:1"><span>Nome do Papa (substitui “Papa N.”)</span><input type="text" id="sPapa" value="${esc(st.papa)}" placeholder="Ex.: Leão"></label>
+        <label class="f" style="flex:1"><span>Nome do Bispo diocesano (substitui “Bispo N.”)</span><input type="text" id="sBispo" value="${esc(st.bispo)}" placeholder="Ex.: José"></label>
+      </div>
+      <label class="f"><span>Tema dos slides</span><select id="sTh">${[['claro','Claro — fundo branco'],['pergaminho','Pergaminho — fundo creme'],['escuro','Escuro — fundo preto (melhor em telões)']].map(([k,v])=>`<option value="${k}" ${st.theme===k?'selected':''}>${v}</option>`).join('')}</select></label>
+      <label class="f"><span>Tamanho do texto: <b id="sScV">${Math.round(st.scale*100)}%</b></span><input type="range" id="sSc" min="0.7" max="1.3" step="0.05" value="${st.scale}" style="width:100%"></label>
+      <label class="row small" style="margin-bottom:8px"><input type="checkbox" id="sLb" ${st.litBar?'checked':''}> Faixa com a cor litúrgica no rodapé</label>
+      <label class="row small" style="margin-bottom:8px"><input type="checkbox" id="sCp" ${st.caption?'checked':''}> Mostrar nome do canto/parte no canto do slide</label>
+      <label class="row small"><input type="checkbox" id="sUp" ${st.upper?'checked':''}> Texto em MAIÚSCULAS</label>
+    </div>
+    <div class="card"><div class="small muted" style="margin-bottom:6px">Prévia</div><div id="sPrev"></div></div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <h3 style="font:700 17px Arial,Helvetica,sans-serif;margin:0 0 6px">Cópia de segurança</h3>
+    <p class="small muted" style="margin-top:0">${CLOUD?'O acervo e as apresentações ficam na nuvem da Pascom e aparecem para toda a equipe. Mesmo assim, baixe um backup de vez em quando. “Importar backup” <b>junta</b> o arquivo ao que já está na nuvem (serve para trazer o que estava num computador).':''}</p><p class="small muted" style="margin-top:0;${CLOUD?'display:none':''}">Tudo fica salvo neste navegador. Baixe um backup com frequência: ele garante que o acervo continue com a paróquia mesmo quando a equipe muda ou o computador é trocado. Para usar em outro computador, importe o arquivo lá.</p>
+    <div class="row"><button class="btn pri" id="bExp">Baixar backup (.json)</button><label class="btn">Importar backup<input type="file" id="bImp" accept=".json,application/json" hidden></label><span class="sp"></span>${CLOUD?'':'<button class="btn danger" id="bRst">Apagar tudo e recomeçar</button>'}</div>
+    <p class="small muted">${S.library.length} itens no acervo · ${S.pres.length} apresentações</p>
+  </div></div>`;
+  if(CLOUD&&!isAdmin())['#sP','#sPapa','#sBispo'].forEach(s=>{$(s).disabled=true;$(s).title='Só o administrador altera'});
+  const prev=()=>{$('#sPrev').innerHTML=stage(slideHtml(sample,litDay(D(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())).color))};prev();
+  const set=(k,v)=>{st[k]=v;save();prev()};
+  $('#sP').oninput=e=>{S.parish=e.target.value;save()};
+  $('#sPapa').oninput=e=>{st.papa=e.target.value.trim();save()};
+  $('#sBispo').oninput=e=>{st.bispo=e.target.value.trim();save()};
+  $('#sTh').onchange=e=>set('theme',e.target.value);
+  $('#sSc').oninput=e=>{set('scale',+e.target.value);$('#sScV').textContent=Math.round(e.target.value*100)+'%'};
+  $('#sLb').onchange=e=>set('litBar',e.target.checked);
+  $('#sCp').onchange=e=>set('caption',e.target.checked);
+  $('#sUp').onchange=e=>set('upper',e.target.checked);
+  $('#bExp').onclick=()=>download(`ambao-backup-${iso(new Date())}.json`,JSON.stringify(S,null,1),'application/json');
+  $('#bImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.v!==1||!Array.isArray(d.library))throw 0;if(CLOUD){if(!confirm(`Juntar este backup (${d.library.length} itens, ${(d.pres||[]).length} apresentações) ao que já está na nuvem? Itens com o mesmo código serão atualizados.`))return;for(const x of d.library){const i=S.library.findIndex(y=>y.id===x.id);if(i>=0)Object.assign(S.library[i],x);else S.library.push(x)}for(const x of d.pres||[]){const i=S.pres.findIndex(y=>y.id===x.id);if(i>=0)Object.assign(S.pres[i],x);else S.pres.push(x)}save();toast('Backup enviado para a nuvem');vAjustes();return}if(confirm(`Substituir os dados atuais por este backup (${d.library.length} itens, ${d.pres.length} apresentações)?`)){S=d;save();toast('Backup restaurado');vAjustes()}}catch(_){toast('Arquivo inválido')}};
+  if($('#bRst'))$('#bRst').onclick=()=>{if(confirm('Apagar TODO o acervo e as apresentações deste navegador? Baixe um backup antes. Não há como desfazer.')){S=defaults();save();vAjustes()}};
+}
+
+/* ---------------- Nuvem: login, equipe e acervo compartilhado (Firebase) ----------------
+   Sem FIREBASE_CONFIG o sistema funciona sozinho no navegador (modo local, como antes). */
+const CLOUD=!!(FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey);
+let ME=null,MEMBRO=null;               // usuário logado e seu cadastro na equipe
+const SHADOW={acervo:{},apresentacoes:{}};  // última versão sincronizada de cada documento
+const isAdmin=()=>!!(MEMBRO&&MEMBRO.papel==='admin'&&MEMBRO.ativo);
+const PREFS_KEY='ambao.prefs';
+const plain=o=>JSON.parse(JSON.stringify(o));
+function cloudSaveLocalPrefs(){const st=S.settings;localStorage.setItem(PREFS_KEY,JSON.stringify({theme:st.theme,litBar:st.litBar,scale:st.scale,caption:st.caption,upper:st.upper}))}
+let flushT=null;
+function cloudSave(){cloudSaveLocalPrefs();clearTimeout(flushT);flushT=setTimeout(cloudFlush,700)}
+async function cloudFlush(){
+  const pairs=[['acervo',S.library],['apresentacoes',S.pres]];
+  for(const [col,list] of pairs){
+    const seen=new Set();
+    for(const it of list){
+      seen.add(it.id);const j=JSON.stringify(it);
+      if(SHADOW[col][it.id]===j)continue;
+      const data=plain({...it,_por:MEMBRO?MEMBRO.nome:'',_em:Date.now()});
+      Object.assign(it,{_por:data._por,_em:data._em});SHADOW[col][it.id]=JSON.stringify(it);
+      NUVEM.set(col,it.id,data).catch(e=>toast('Não foi possível salvar na nuvem: '+erroPt(e)));
+    }
+    for(const id of Object.keys(SHADOW[col]))if(!seen.has(id)){delete SHADOW[col][id];NUVEM.del(col,id).catch(e=>toast('Não foi possível apagar: '+erroPt(e)))}
+  }
+  if(isAdmin()){
+    const g={parish:S.parish||'',papa:S.settings.papa||'',bispo:S.settings.bispo||''},j=JSON.stringify(g);
+    if(SHADOW.geral!==j){SHADOW.geral=j;NUVEM.set('config','geral',g).catch(e=>toast('Não foi possível salvar os ajustes: '+erroPt(e)))}
+  }
+}
+// aplica mudanças vindas da nuvem sem trocar a referência dos objetos abertos na tela
+function cloudApply(col,changes){
+  const list=col==='acervo'?S.library:S.pres;let mine=true,who='';
+  for(const c of changes){
+    const i=list.findIndex(x=>x.id===c.id),cur=i>=0?list[i]:null;
+    if(cur&&JSON.stringify(cur)!==SHADOW[col][c.id]&&SHADOW[col][c.id]!==undefined)continue; // edição local ainda não enviada
+    if(c.type==='removed'){if(i>=0)list.splice(i,1);delete SHADOW[col][c.id];mine=false;continue}
+    const d={...c.data,id:c.id};
+    if(cur){for(const k of Object.keys(cur))if(!(k in d))delete cur[k];Object.assign(cur,d)}else list.push(d);
+    SHADOW[col][c.id]=JSON.stringify(cur||d);
+    if(d._por!==(MEMBRO&&MEMBRO.nome)){mine=false;who=d._por||''}
+  }
+  return {mine,who};
+}
+const erroPt=e=>{const c=(e&&e.code)||'';return({
+  'auth/invalid-email':'e-mail inválido','auth/user-not-found':'e-mail ou senha incorretos','auth/wrong-password':'e-mail ou senha incorretos','auth/invalid-credential':'e-mail ou senha incorretos','auth/invalid-login-credentials':'e-mail ou senha incorretos',
+  'auth/email-already-in-use':'já existe uma conta com este e-mail','auth/weak-password':'a senha precisa ter pelo menos 6 caracteres','auth/too-many-requests':'muitas tentativas — aguarde alguns minutos','auth/network-request-failed':'sem conexão com a internet',
+  'permission-denied':'sem permissão (cadastro não aprovado?)','unavailable':'sem conexão — será enviado quando a internet voltar'
+})[c]||(e&&e.message)||'erro desconhecido'};
+
+/* --- telas de acesso --- */
+function authScreen(html){
+  document.body.classList.add('noauth');
+  $('#main').innerHTML=`<div class="authBox"><div class="brand" style="justify-content:center;margin-bottom:14px"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="9" fill="#7a2234"/><path d="M12 13h16l-3 4H15z M17 17h6v14h-6z M13 31h14v3H13z" fill="#f5e9d0"/></svg><div><b style="font-size:22px">Ambão</b><small style="display:block;opacity:.7">slides da liturgia</small></div></div>${html}</div>`;
+}
+function vLogin(modo='entrar',msg=''){
+  const cad=modo==='cadastrar';
+  authScreen(`<h1 class="pg" style="font-size:22px;text-align:center">${cad?'Criar conta de agente':'Entrar'}</h1>
+    ${msg?`<p class="small" style="color:#a3242a;text-align:center">${esc(msg)}</p>`:''}
+    <form id="fLogin">
+      ${cad?'<label class="f"><span>Seu nome</span><input type="text" id="aNome" required autocomplete="name"></label>':''}
+      <label class="f"><span>E-mail</span><input type="email" id="aEmail" required autocomplete="email"></label>
+      <label class="f"><span>Senha${cad?' (mínimo 6 caracteres)':''}</span><input type="password" id="aSenha" required minlength="6" autocomplete="${cad?'new-password':'current-password'}"></label>
+      <button class="btn pri" style="width:100%;justify-content:center" id="aOk">${cad?'Criar conta':'Entrar'}</button>
+    </form>
+    <div class="row small" style="justify-content:space-between;margin-top:14px">
+      <a href="#" id="aTroca">${cad?'Já tenho conta — entrar':'Sou novo — criar conta'}</a>
+      ${cad?'':'<a href="#" id="aEsq">Esqueci a senha</a>'}
+    </div>
+    ${cad?'<p class="small muted" style="margin-top:14px">Depois de criar a conta, o administrador da Pascom precisa aprovar o seu acesso.</p>':''}`);
+  $('#aTroca').onclick=e=>{e.preventDefault();vLogin(cad?'entrar':'cadastrar')};
+  if(!cad)$('#aEsq').onclick=async e=>{e.preventDefault();const em=$('#aEmail').value.trim();if(!em){toast('Digite o seu e-mail no campo acima');return}try{await NUVEM.redefinir(em);toast('Enviamos um e-mail para redefinir a senha')}catch(x){toast(erroPt(x))}};
+  $('#fLogin').onsubmit=async e=>{e.preventDefault();const b=$('#aOk');b.disabled=true;b.textContent='Aguarde…';
+    try{if(cad)await NUVEM.cadastrar($('#aNome').value.trim(),$('#aEmail').value.trim(),$('#aSenha').value);else await NUVEM.login($('#aEmail').value.trim(),$('#aSenha').value)}
+    catch(x){vLogin(modo,erroPt(x))}};
+}
+function vAguardando(){
+  authScreen(`<h1 class="pg" style="font-size:22px;text-align:center">Aguardando aprovação</h1>
+    <p style="text-align:center">Olá, <b>${esc(MEMBRO.nome||ME.email)}</b>! Sua conta foi criada.<br>O administrador da Pascom precisa liberar o seu acesso.</p>
+    <p class="small muted" style="text-align:center">Quando ele aprovar, esta tela abre o sistema sozinha.</p>
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="aSair">Sair</button></div>`);
+  $('#aSair').onclick=()=>NUVEM.sair();
+}
+
+/* --- tela da equipe (administrador) --- */
+let EQUIPE=[];
+function vEquipe(){
+  if(!isAdmin()){location.hash='#/';return}
+  const row=m=>`<tr><td><b>${esc(m.nome||'—')}</b><div class="small muted">${esc(m.email||'')}</div></td>
+    <td>${m.ativo?'<span style="color:var(--ok)">● ativo</span>':'<span style="color:#9a5b00">● aguardando</span>'}</td>
+    <td>${m.papel==='admin'?'Administrador':'Agente'}</td>
+    <td style="text-align:right;white-space:nowrap">${m.id===ME.uid?'<span class="small muted">você</span>':`
+      <button class="btn sm ${m.ativo?'':'pri'}" data-at="${m.id}">${m.ativo?'Bloquear':'Aprovar'}</button>
+      <button class="btn sm" data-pp="${m.id}">${m.papel==='admin'?'Tornar agente':'Tornar admin'}</button>
+      <button class="btn sm ghost danger" data-rm="${m.id}" title="Remover da equipe">×</button>`}</td></tr>`;
+  const pend=EQUIPE.filter(m=>!m.ativo).length;
+  $('#main').innerHTML=`<div class="wrap"><h1 class="pg">Equipe da Pascom</h1>
+    <p class="sub">Quem pode entrar no sistema. Peça a cada agente para abrir o site, clicar em <b>“Sou novo — criar conta”</b> e depois aprove aqui.</p>
+    ${pend?`<div class="note" style="border-color:#f0c27a">${pend} pessoa(s) aguardando aprovação.</div>`:''}
+    <div class="card" style="padding:0;overflow:auto"><table class="tb" style="width:100%"><thead><tr><th>Nome</th><th>Situação</th><th>Função</th><th></th></tr></thead><tbody>${EQUIPE.slice().sort((a,b)=>(a.ativo-b.ativo)||(a.nome||'').localeCompare(b.nome||'')).map(row).join('')}</tbody></table></div>
+    <p class="small muted">Bloquear tira o acesso na hora. Para excluir de vez a conta de login, use o console do Firebase (Authentication).</p></div>`;
+  const upd=(id,d)=>NUVEM.set('membros',id,d,true).catch(e=>toast(erroPt(e)));
+  $$('[data-at]').forEach(b=>b.onclick=()=>{const m=EQUIPE.find(x=>x.id===b.dataset.at);upd(m.id,{ativo:!m.ativo})});
+  $$('[data-pp]').forEach(b=>b.onclick=()=>{const m=EQUIPE.find(x=>x.id===b.dataset.pp);if(m.papel!=='admin'&&!confirm(`Tornar ${m.nome} administrador? Ele poderá aprovar e bloquear pessoas.`))return;upd(m.id,{papel:m.papel==='admin'?'agente':'admin'})});
+  $$('[data-rm]').forEach(b=>b.onclick=()=>{const m=EQUIPE.find(x=>x.id===b.dataset.rm);if(confirm(`Remover ${m.nome} da equipe? Ele perde o acesso (pode criar conta de novo e pedir aprovação).`))NUVEM.del('membros',m.id).catch(e=>toast(erroPt(e)))});
+}
+
+/* --- início com a nuvem --- */
+let UNSUB=[];
+function cloudStop(){UNSUB.forEach(f=>f&&f());UNSUB=[];}
+function sideUser(){
+  let el=$('#sideUser');if(!el){el=document.createElement('div');el.id='sideUser';$('#side').appendChild(el)}
+  el.innerHTML=`<div style="font-size:12px;opacity:.75;margin-bottom:4px">${esc(MEMBRO.nome||ME.email)} · ${isAdmin()?'administrador':'agente'}</div><button class="btn sm" id="bSair" style="width:100%;justify-content:center">Sair</button>`;
+  $('#bSair').onclick=()=>{if(confirm('Sair do sistema neste aparelho?'))NUVEM.sair()};
+  let eq=$('#side nav a[data-r="equipe"]');
+  if(isAdmin()&&!eq){eq=document.createElement('a');eq.href='#/equipe';eq.dataset.r='equipe';eq.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-3-5.5"/></svg><span>Equipe</span>';$('#side nav').appendChild(eq)}
+  if(!isAdmin()&&eq)eq.remove();
+}
+async function cloudStart(){
+  $('#main').innerHTML='<div class="empty" style="margin-top:20vh">Carregando…</div>';
+  NUVEM.onAuth(async user=>{
+    cloudStop();ME=user;MEMBRO=null;
+    if(!user){vLogin();return}
+    try{
+      let m=await NUVEM.getMembro(user.uid);
+      if(!m){
+        const nome=user.displayName||user.email.split('@')[0];
+        const temAdmin=await NUVEM.adminExiste();
+        m=temAdmin?{nome,email:user.email,papel:'agente',ativo:false,criado:Date.now()}:{nome,email:user.email,papel:'admin',ativo:true,criado:Date.now()};
+        await (temAdmin?NUVEM.criarMembro(user.uid,m):NUVEM.primeiroAdmin(user.uid,m));
+      }
+      MEMBRO=m;
+    }catch(x){authScreen(`<p style="text-align:center">Não foi possível abrir o seu cadastro: ${esc(erroPt(x))}</p><div class="row" style="justify-content:center"><button class="btn" onclick="NUVEM.sair()">Sair</button></div>`);return}
+    // acompanha o próprio cadastro (aprovação/bloqueio em tempo real)
+    let started=false;
+    UNSUB.push(NUVEM.watchDoc('membros',user.uid,d=>{
+      if(!d){NUVEM.sair();return}
+      const antes=MEMBRO&&MEMBRO.ativo;MEMBRO=d;
+      if(!d.ativo){cloudStop2();started=false;vAguardando();return}
+      if(!started){started=true;startData()}else{sideUser();if(antes!==d.ativo)route()}
+    }));
+  });
+  let dataUnsub=[];
+  function cloudStop2(){dataUnsub.forEach(f=>f&&f());dataUnsub=[]}
+  function startData(){
+    document.body.classList.remove('noauth');
+    const prefs=JSON.parse(localStorage.getItem(PREFS_KEY)||'{}');
+    S={v:1,parish:'',library:[],pres:[],settings:Object.assign({theme:'claro',litBar:true,scale:1,caption:true,upper:false,papa:'',bispo:''},prefs)};
+    SHADOW.acervo={};SHADOW.apresentacoes={};SHADOW.geral=undefined;
+    refreshSlideCss();sideUser();
+    const ready={acervo:false,apresentacoes:false,config:false};let routed=false;
+    const maybeRoute=()=>{if(routed||!ready.acervo||!ready.apresentacoes||!ready.config)return;routed=true;
+      if(!S.library.length&&isAdmin()){S.library=defaults().library;S=migrate(S);cloudSave();toast('Acervo inicial criado na nuvem')}
+      else S=migrate(S);
+      route()};
+    const relist=['hoje','apresentacoes','acervo','equipe'];
+    const after=(col,r)=>{
+      if(!routed)return;
+      if(r.mine)return;
+      const h=location.hash.slice(2).split('/'),view=h[0]||'hoje';
+      if(relist.includes(view)&&!(view==='acervo'&&h[1])&&!document.querySelector('#dlg[open]'))route();
+      else if(r.who)toast(`Atualizado por ${r.who}`);
+    };
+    dataUnsub.push(NUVEM.watch('acervo',ch=>{const r=cloudApply('acervo',ch);ready.acervo=true;maybeRoute();after('acervo',r)}));
+    dataUnsub.push(NUVEM.watch('apresentacoes',ch=>{const r=cloudApply('apresentacoes',ch);ready.apresentacoes=true;maybeRoute();after('apresentacoes',r)}));
+    dataUnsub.push(NUVEM.watchDoc('config','geral',g=>{if(g){S.parish=g.parish||'';S.settings.papa=g.papa||'';S.settings.bispo=g.bispo||'';SHADOW.geral=JSON.stringify({parish:S.parish,papa:S.settings.papa,bispo:S.settings.bispo})}ready.config=true;maybeRoute()}));
+    if(isAdmin())dataUnsub.push(NUVEM.watch('membros',ch=>{for(const c of ch){const i=EQUIPE.findIndex(x=>x.id===c.id);if(c.type==='removed'){if(i>=0)EQUIPE.splice(i,1)}else if(i>=0)EQUIPE[i]={...c.data,id:c.id};else EQUIPE.push({...c.data,id:c.id})}
+      if((location.hash.slice(2).split('/')[0])==='equipe'&&!document.querySelector('#dlg[open]'))vEquipe()}));
+    UNSUB.push(cloudStop2);
+  }
+}
+
+/* ---------------- Início ---------------- */
+refreshSlideCss();sideToday();
+window.addEventListener('hashchange',()=>{if(!CLOUD||(MEMBRO&&MEMBRO.ativo))route()});
+if(!CLOUD)route();
+else{if(window.NUVEM)cloudStart();else{window.addEventListener('nuvem-pronta',cloudStart,{once:true});setTimeout(()=>{if(!window.NUVEM)$('#main').innerHTML='<div class="empty" style="margin-top:20vh">Não foi possível conectar. Verifique a internet e recarregue a página.</div>'},15000)}}
+</script>
+<script type="module">
+/* Conector do Firebase (Google): login por e-mail/senha e banco Firestore com cópia offline. */
+if(window.FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey&&!window.NUVEM){
+  const V='10.12.2',B=`https://www.gstatic.com/firebasejs/${V}/`;
+  const [{initializeApp},A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+  const app=initializeApp(FIREBASE_CONFIG),auth=A.getAuth(app);
+  let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
+  const snapData=s=>s.exists()?{...s.data(),id:s.id}:null;
+  window.NUVEM={
+    onAuth:cb=>A.onAuthStateChanged(auth,cb),
+    login:(e,s)=>A.signInWithEmailAndPassword(auth,e,s),
+    cadastrar:async(n,e,s)=>{const c=await A.createUserWithEmailAndPassword(auth,e,s);try{await A.updateProfile(c.user,{displayName:n})}catch(_){}return c},
+    sair:()=>A.signOut(auth),
+    redefinir:e=>A.sendPasswordResetEmail(auth,e),
+    getMembro:async uid=>snapData(await F.getDoc(F.doc(db,'membros',uid))),
+    adminExiste:async()=>(await F.getDoc(F.doc(db,'config','admin'))).exists(),
+    criarMembro:(uid,m)=>F.setDoc(F.doc(db,'membros',uid),m),
+    primeiroAdmin:(uid,m)=>{const b=F.writeBatch(db);b.set(F.doc(db,'membros',uid),m);b.set(F.doc(db,'config','admin'),{uid});return b.commit()},
+    set:(col,id,data,merge)=>F.setDoc(F.doc(db,col,id),data,merge?{merge:true}:{}),
+    del:(col,id)=>F.deleteDoc(F.doc(db,col,id)),
+    watch:(col,cb)=>F.onSnapshot(F.collection(db,col),s=>cb(s.docChanges().map(c=>({type:c.type,id:c.doc.id,data:c.doc.data()}))),e=>toast('Erro ao ler '+col+': '+erroPt(e))),
+    watchDoc:(col,id,cb)=>F.onSnapshot(F.doc(db,col,id),s=>cb(snapData(s)),e=>{console.warn(e);cb(null)})
+  };
+  window.dispatchEvent(new Event('nuvem-pronta'));
+}
+</script>
+
+</body>
+</html>
